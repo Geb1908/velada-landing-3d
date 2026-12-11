@@ -1,6 +1,6 @@
 # Velada — Progreso
 
-## Fase 1 · Base ✅ (esperando OK)
+## Fase 1 · Base ✅ (aprobada)
 
 ### Hecho
 - Proyecto Vite 8 + React 19 + TypeScript 5.9 + Tailwind 4 (`@tailwindcss/vite`), three 0.187, @react-three/fiber 9, drei 10, gsap 3.15 (ScrollTrigger + SplitText) y lenis 1.3.
@@ -26,3 +26,35 @@
 
 ### Assets generados
 - Ninguno todavía.
+
+## Fase 2 · Modelos 3D con Tripo ✅ (esperando OK)
+
+### Hecho
+- Cuatro modelos con Tripo HD v3.1 (`tripo_text_to_model`), exportados a GLB y optimizados con gltf-transform (`optimize --compress meshopt --texture-compress webp --texture-size 1024 --simplify false`).
+- Integración (`src/models/`): `Bottle` (+ etiqueta), `Barrel`, `Grapes` (raquis + uvas instanciadas), `Glass` (copa con vino).
+- Entorno de reflejos con `Lightformer` (`src/stage/Lighting.tsx`).
+- Escenas con modelos reales: hero (botella sigue al cursor, zoom a la etiqueta al final), viñedo (racimo), crianza (barrica gira con el scroll), línea (copa servida + tres botellas en carrusel).
+- Banco de pruebas en `/__lab.html` (solo en dev, no entra al build).
+
+| Modelo | Prompt | Task ID | Model ID | GLB final |
+|---|---|---|---|---|
+| Botella | "Bordeaux-style wine bottle, very dark green almost black glass, straight tall shoulders, long neck, deep punt, dark burgundy foil capsule. No label, no text. Realistic PBR, upright, centered." (HD v3.1, textura 2K + PBR, delight, 30k caras) | 01a26670-a5be-7775-ab45-85a2e67ca98d | 01a26671-8391-72a8-8b80-4363c79de99e | `public/models/bottle.glb` 203 KB |
+| Barrica | "Classic 225-liter French oak wine barrel lying horizontally, medium-toast staves with visible grain, four darkened steel hoops, flat round head with a faint wine stain near the bung. Realistic PBR, no stand, no text." (ídem) | 01a26670-b877-7e30-931b-ad789fc73920 | 01a26672-5886-7ad6-aca4-3c9c9178ca1f | `public/models/barrel.glb` 400 KB |
+| Raquis v1 (descartado: salió una rama recta) | "Bare grape cluster stem (rachis) of a Malbec bunch, thin woody green-brown branches forming a conical structure, no berries. Realistic." (sin textura, 20k) | 01a26670-cd94-7de9-8f0b-cb9d470926d5 | 01a26671-277d-7298-b663-47d8ebcc9968 | — |
+| Raquis v2 (reintento 1/2) | "Grape bunch stem skeleton hanging downward: a short thick woody peduncle at the top that splits into many short side branches arranged in a cone, wide at the top and narrowing to a single point at the bottom, like an upside-down pine tree made of thin twigs. Each twig ends in tiny pedicels where the berries were attached. Green-brown, no berries, no leaves." (sin textura, 25k) | 01a26673-8920-7615-b2c9-17b480f4cb69 | 01a26673-f9df-77b4-9e51-72c41a816195 | `public/models/rachis.glb` 101 KB |
+| Copa | "Elegant Bordeaux wine glass, thin crystal, tall stem, wide bowl tapering to the rim, empty, symmetric, realistic." (sin textura, 20k) | 01a26671-a1a9-78b9-8ce0-5869a07e38a4 | 01a26672-2fca-7720-88b4-5f16be831157 | `public/models/glass.glb` 81 KB |
+
+Exportaciones (GLB): botella 01a26671-bf79-72cd-9bf7-97598b7e7429 · barrica 01a26672-ce7c-7770-8988-d8cc1c0a4f8b · raquis v1 01a26672-b40c-7451-b1e4-5b323510c16c · raquis v2 01a26674-13bb-7f42-9422-392fd1bc0132 · copa 01a26672-9706-7165-b26b-d3d57b92d3b8. (Las URLs de descarga de Tripo son firmadas y vencen en 24 h; no se guardan.)
+
+Llamadas pagas: 5 generaciones (4 + 1 reintento del raquis). Créditos de referencia según la tabla de Tripo: ~30 por modelo texturizado (HD 15 + textura 2K 10 + PBR 5) y ~15 sin textura → ~105 en total. Es una estimación, no el cargo real de la cuenta.
+
+### Decisiones
+- **Etiqueta fuera del modelo**: banda cilíndrica ajustada al radio medido de la botella, para poder cambiar la textura por vino. Por ahora es una etiqueta tipográfica dibujada en canvas; las texturas de KIE van en la fase 3/5.
+- **Racimo híbrido**: raquis de Tripo + ~uvas instanciadas ubicadas sobre los vértices de sus ramitas con distancia mínima y semilla fija (siempre el mismo racimo, clave para que los renders del video coincidan). Así cada uva se puede mover sola en la fase 5.
+- **Copa por revolución**: la malla de Tripo salía con el cáliz abollado. Se toma su silueta (radio por altura), se suaviza y se arma con `LatheGeometry` con pared interior; el vino es otro sólido de revolución. Material de vidrio con transmisión.
+- **Colores corregidos en código**: vidrio de la botella oscurecido (casi negro) y cápsula bordó; roble de la barrica menos naranja.
+- **Bug resuelto**: los GLB de Tripo vienen cuantizados; `BufferAttribute.applyMatrix4` recortaba las posiciones a [-1, 1]. `collectPositions` las lee y transforma en floats.
+
+### Pendiente / bloqueos
+- **Vista previa en Vercel**: el conector de Vercel devuelve 403 tanto al crear el proyecto vinculado al repo como al crear un deployment ("You don't have permission to create a project").
+- La copa queda al principio de la escena "Línea" (es el plano donde termina el video C).
