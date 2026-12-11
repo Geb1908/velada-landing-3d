@@ -5,44 +5,44 @@ export interface LabelSpec {
   accent: string
 }
 
+/** Proporción de la banda de la etiqueta (arco visible / alto) medida sobre la botella. */
+export const LABEL_ASPECT = 1.227
+
+function drawCover(g: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number) {
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight)
+  const dw = img.naturalWidth * s
+  const dh = img.naturalHeight * s
+  g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh)
+}
+
 /**
- * Etiqueta provisoria dibujada en canvas (tipografía real de la marca).
- * En la fase de pulido se reemplaza por las texturas generadas con KIE.
+ * Etiqueta: arte de fondo generado con KIE (papel + grabado de los Andes, sin texto)
+ * y tipografía de la marca dibujada encima, para que el texto sea nítido y correcto.
  */
-export function makeLabelTexture({ name, accent }: LabelSpec, w = 1024, h = 640) {
+export function makeLabelTexture({ name, accent }: LabelSpec, art?: HTMLImageElement, w = 1024) {
+  const h = Math.round(w / LABEL_ASPECT)
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
   const g = c.getContext('2d')!
   g.fillStyle = '#ece4d6'
   g.fillRect(0, 0, w, h)
-  // Grano de papel
-  const img = g.getImageData(0, 0, w, h)
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 14
-    img.data[i] += n
-    img.data[i + 1] += n
-    img.data[i + 2] += n
-  }
-  g.putImageData(img, 0, 0)
+  if (art) drawCover(g, art, w, h)
 
-  g.strokeStyle = 'rgba(14,11,10,0.55)'
-  g.lineWidth = 2
-  g.strokeRect(w * 0.3 + 18, 22, w * 0.4 - 36, h - 44)
-
+  const cx = w / 2
   g.textAlign = 'center'
-  g.fillStyle = '#0e0b0a'
-  g.font = `300 ${h * 0.05}px Inter, sans-serif`
-  g.fillText('V A L L E   D E   U C O', w / 2, h * 0.16)
-  g.font = `300 ${h * 0.2}px Fraunces, serif`
-  g.fillText('Velada', w / 2, h * 0.46)
+  g.fillStyle = '#16110f'
+  g.font = `300 ${h * 0.032}px Inter, sans-serif`
+  g.fillText('V A L L E   D E   U C O', cx, h * 0.52)
+  g.font = `300 ${h * 0.15}px Fraunces, serif`
+  g.fillText('Velada', cx, h * 0.68)
   g.fillStyle = accent
-  g.fillRect(w / 2 - 30, h * 0.54, 60, 3)
-  g.fillStyle = '#0e0b0a'
-  g.font = `italic 300 ${h * 0.085}px Fraunces, serif`
-  g.fillText(name, w / 2, h * 0.7)
-  g.font = `400 ${h * 0.036}px Inter, sans-serif`
-  g.fillText('1.100 MSNM · MENDOZA · ARGENTINA', w / 2, h * 0.88)
+  g.fillRect(cx - 26, h * 0.715, 52, 2)
+  g.fillStyle = '#16110f'
+  g.font = `italic 300 ${h * 0.068}px Fraunces, serif`
+  g.fillText(name, cx, h * 0.8)
+  g.font = `400 ${h * 0.026}px Inter, sans-serif`
+  g.fillText('1.100 MSNM  ·  MENDOZA  ·  ARGENTINA', cx, h * 0.9)
 
   const tex = new CanvasTexture(c)
   tex.colorSpace = SRGBColorSpace

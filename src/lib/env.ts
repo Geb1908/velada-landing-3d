@@ -8,4 +8,6 @@ export const env = {
   reducedMotion: mq('(prefers-reduced-motion: reduce)'),
   demo: params.get('demo') === '1',
   debug: params.get('debug') === '1',
+  /** ?keyframe=A0…C1: estado fijo para renderizar fotogramas clave. */
+  keyframe: params.get('keyframe'),
 }

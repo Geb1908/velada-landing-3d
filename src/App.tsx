@@ -1,6 +1,7 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLayoutEffect, useRef } from 'react'
 import { startDemo } from './lib/demo'
+import { applyKeyframe } from './lib/keyframeMode'
 import { env } from './lib/env'
 import { trackPointer } from './lib/pointer'
 import { createMasterTimeline } from './scroll/timeline'
@@ -16,6 +17,7 @@ export default function App() {
   const journey = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
+    if (env.keyframe) return applyKeyframe(env.keyframe)
     if ('scrollRestoration' in history && env.demo) history.scrollRestoration = 'manual'
     const smooth = setupSmoothScroll()
     setLenis(smooth.lenis)

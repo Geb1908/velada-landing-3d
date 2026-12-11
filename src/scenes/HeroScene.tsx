@@ -12,8 +12,8 @@ import { SceneGroup, easeInOut, isVisible, useSceneCamera } from './common'
 export function heroCamera(p: number) {
   const e = easeInOut(p)
   return {
-    position: [0, MathUtils.lerp(0.1, -0.3, e), MathUtils.lerp(7, 3.4, e)] as const,
-    target: [0, MathUtils.lerp(0.05, -0.32, e), 0] as const,
+    position: [0, MathUtils.lerp(0.1, -0.58, e), MathUtils.lerp(7, 3.1, e)] as const,
+    target: [0, MathUtils.lerp(0.05, -0.6, e), 0] as const,
   }
 }
 

@@ -202,3 +202,12 @@
 @media (prefers-reduced-motion: reduce) {
   .grain, .scroll-cue { animation: none; }
 }
+
+/* Modo de render de fotogramas clave: solo el lienzo WebGL. */
+.kf-mode header,
+.kf-mode main,
+.kf-mode .grain,
+.kf-mode .skip-link,
+.kf-mode canvas[aria-hidden='true'].fixed {
+  display: none !important;
+}
