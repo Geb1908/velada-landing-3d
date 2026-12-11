@@ -7,6 +7,7 @@ export type SegmentKind = '3d' | 'video'
 
 export type SegmentId =
   | 'hero'
+  | 'pour'
   | 'transA'
   | 'vineyard'
   | 'transB'
@@ -25,7 +26,8 @@ export interface Segment {
 }
 
 const DEF: Array<Pick<Segment, 'id' | 'kind' | 'label' | 'length'>> = [
-  { id: 'hero', kind: '3d', label: 'Velada', length: 1.6 },
+  { id: 'hero', kind: '3d', label: 'Velada', length: 1.5 },
+  { id: 'pour', kind: '3d', label: 'La copa', length: 3.4 },
   { id: 'transA', kind: 'video', label: 'Hacia el viñedo', length: 2.4 },
   { id: 'vineyard', kind: '3d', label: 'Viñedo', length: 2 },
   { id: 'transB', kind: 'video', label: 'Cosecha', length: 2.4 },

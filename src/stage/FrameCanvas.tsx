@@ -62,5 +62,5 @@ export function FrameCanvas() {
     }
   }, [])
 
-  return <canvas ref={ref} aria-hidden="true" className="fixed inset-0 z-[1] h-full w-full opacity-0 pointer-events-none" />
+  return <canvas ref={ref} aria-hidden="true" className="fixed inset-0 z-20 h-full w-full opacity-0 pointer-events-none" />
 }

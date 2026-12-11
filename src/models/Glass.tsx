@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
-import { DoubleSide, LatheGeometry, Vector2 } from 'three'
+import { DoubleSide, LatheGeometry, MathUtils, MeshPhysicalMaterial, Vector2 } from 'three'
 import { normalizeModel, radialProfile } from './normalize'
 
 export const GLASS_URL = '/models/glass.glb'
@@ -68,8 +68,64 @@ export function useGlassGeometry(height = 1.6, fill = 0.32) {
     wine.push(new Vector2(last.x, fillY), new Vector2(0, fillY))
     const wineGeo = new LatheGeometry(wine, 96)
 
-    return { glass, wine: wineGeo, rimR, height: top, fillY }
+    // Interior completo del cáliz (para el líquido recortado por shader).
+    const innerUp: Vector2[] = [new Vector2(0, bottomY + 0.001)]
+    for (let i = bowl + 3; i < N - 1; i++) innerUp.push(new Vector2(Math.max(0.001, rs[i] - wall * 1.6), ys[i] - prof.minY))
+    const lastIn = innerUp[innerUp.length - 1]
+    innerUp.push(new Vector2(0, lastIn.y))
+    const bowlGeo = new LatheGeometry(innerUp, 128)
+    /** Radio interior a una altura local. */
+    const radiusAt = (y: number) => {
+      for (let i = 1; i < innerUp.length - 1; i++) {
+        if (innerUp[i].y >= y) {
+          const a = innerUp[i - 1]
+          const b = innerUp[i]
+          return MathUtils.lerp(a.x, b.x, (y - a.y) / Math.max(1e-6, b.y - a.y))
+        }
+      }
+      return lastIn.x
+    }
+
+    return { glass, wine: wineGeo, bowl: bowlGeo, rimR, height: top, fillY, bottomY, innerTop: lastIn.y, radiusAt }
   }, [scene, height, fill])
+}
+
+/**
+ * Vidrio sin transmisión (el lienzo es transparente y la transmisión de three se rompe
+ * sobre fondo transparente): casi invisible de frente, con alfa que crece con el reflejo
+ * y en los bordes por Fresnel. Deja ver lo que hay detrás, incluso el HTML.
+ */
+function makeGlassMaterial() {
+  const m = new MeshPhysicalMaterial({
+    color: '#050505', // el vidrio casi no tiene difuso: solo reflejos
+    metalness: 0,
+    roughness: 0.04,
+    transparent: true,
+    opacity: 0.03,
+    envMapIntensity: 2.4,
+    specularIntensity: 1,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    side: DoubleSide,
+    depthWrite: false,
+  })
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float glassFres = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
+      float glassLum = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+      diffuseColor.a = clamp(diffuseColor.a + glassFres * 0.32 + glassLum * 0.85, 0.0, 0.95);
+      #include <opaque_fragment>
+      `,
+    )
+  }
+  return m
+}
+
+export function GlassMaterial() {
+  const m = useMemo(makeGlassMaterial, [])
+  return <primitive object={m} attach="material" />
 }
 
 export function Glass({ height = 1.6, fill = 0.32, withWine = true }: { height?: number; fill?: number; withWine?: boolean }) {
@@ -77,17 +133,7 @@ export function Glass({ height = 1.6, fill = 0.32, withWine = true }: { height?:
   return (
     <group>
       <mesh geometry={g.glass} renderOrder={2}>
-        <meshPhysicalMaterial
-          color="#ffffff"
-          transmission={1}
-          roughness={0.03}
-          thickness={0.04}
-          ior={1.5}
-          specularIntensity={1}
-          envMapIntensity={1.6}
-          side={DoubleSide}
-          transparent
-        />
+        <GlassMaterial />
       </mesh>
       {withWine && (
         <mesh geometry={g.wine} renderOrder={1}>

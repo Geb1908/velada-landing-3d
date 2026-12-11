@@ -58,3 +58,31 @@ Llamadas pagas: 5 generaciones (4 + 1 reintento del raquis). Créditos de refere
 ### Pendiente / bloqueos
 - **Vista previa en Vercel** (resuelto): el conector no podía crear el proyecto (403); el repo se importó a mano en Vercel (proyecto `velada-landing-3d`, prj_HPppHAExDCEjAcBG6EpGFXVMXEoO). Cada push a la rama genera una vista previa. URL estable de la rama: https://velada-landing-3d-git-claude-dazzling-dbb3b1-geb1908s-projects.vercel.app (protegida con login de Vercel). El deploy de producción de `main` falla porque `main` solo tiene el README; se arregla cuando se mergee la rama.
 - La copa queda al principio de la escena "Línea" (es el plano donde termina el video C).
+
+---
+
+## Rediseño premium — corte vertical: apertura (hero + vertido)
+
+Pedido del usuario: más presencia e interacción de los objetos, que acompañen el scroll, texto que nunca tape objetos, ver la copa llenarse con salpicadura y transicionar desde ahí, y microinteracciones (botones que se llenan de vino).
+
+### Hecho
+- **Capas nuevas**: título gigante HTML (`ui/BackTitle.tsx`, z-0) **detrás** del lienzo WebGL, que ahora es transparente (z-10). La botella queda delante de las letras; las líneas se separan con el scroll y se apagan al servir. Frames de video z-20, viñeta CSS z-25, paneles z-30, UI z-40, grano z-45, cursor z-80, loader z-70.
+- **Escena de apertura continua** (`scenes/opening/`), un solo plano para hero + nuevo segmento `pour` (3,4 pantallas):
+  - Botella que se **gira arrastrando** (inercia), sigue al cursor, flota y se inclina con la velocidad del scroll.
+  - Con el scroll sube, se inclina y **sirve**: chorro (tubo sobre Bézier en shader, se afina al caer, con estrías), **gotas** que saltan del impacto (simulación instanciada), **vino que sube** en tiempo real.
+  - Vino = interior de la copa recortado en el shader por un plano con **oleaje** (resorte excitado por el movimiento de la copa) y **ondas** del chorro; la superficie se dibuja con el punto real del plano (profundidad correcta), borde ladrillo, reflejos.
+  - La copa sigue al cursor y al hacer clic **brinda** (sonido + onda en el vino).
+  - Al final la cámara **se zambulle** sobre la superficie: anillos de la última gota deformando el reflejo de la luz. Es el fotograma A0 (inicio del video A: salpicadura → viñedo).
+  - Coreografía en funciones puras (`state.ts`): el modo `?keyframe=A0` reproduce exactamente el último frame.
+- **Luz del cursor** global (`stage/CursorLight.tsx`) y haz de luz con polvo.
+- **Microinteracciones**: `WineButton` (se llena de vino con oleaje, burbujas, se inclina según la velocidad del mouse, magnético, se vacía al salir), cursor propio con etiquetas ("Girá", "Brindá"), copa indicadora de avance que se llena con el scroll y se mece con la velocidad, loader con la palabra "Velada" llenándose de vino.
+- **Sonido procedural opcional** (`lib/audio.ts`, apagado por defecto, botón "Sonido" en el header): ambiente de sala, vertido cuyo tono sube con el nivel, brindis de cristal, gota en hover.
+- **Texto sin tapar objetos**: los paneles tienen `range` (solo se ven en el tramo del progreso donde hay lugar). Mobile: cámara más lejos y más baja, título arriba, párrafo del hero solo para lectores de pantalla.
+
+### Decisiones
+- **Vidrio sin transmisión**: la transmisión de three se rompe sobre lienzo transparente (salía blanco opaco). Material físico casi sin difuso, alfa que crece con el reflejo y por Fresnel (`GlassMaterial`). Más barato y deja ver lo que hay detrás.
+- **Sin EffectComposer**: viñeta y grano en CSS (60 fps más fácil).
+
+### Pendiente (siguiente paso, después del OK)
+- Viñedo y bodega navegables al mismo nivel; línea y cierre nuevos.
+- Recién con esos renders definitivos: imágenes KIE y videos Veo (con conteo de llamadas y OK previo).

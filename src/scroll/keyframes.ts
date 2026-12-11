@@ -11,10 +11,10 @@ export const KEYFRAME_IMAGES = {
  * (misma cámara, misma luz y mismo motor que el sitio).
  */
 export const KEYFRAMES: Record<string, { active: SegmentId; progress: Partial<Record<SegmentId, number>> }> = {
-  A0: { active: 'hero', progress: { hero: 1 } },
-  A1: { active: 'vineyard', progress: { hero: 1, transA: 1, vineyard: 0 } },
-  B0: { active: 'vineyard', progress: { hero: 1, transA: 1, vineyard: 1 } },
-  B1: { active: 'barrel', progress: { hero: 1, transA: 1, vineyard: 1, transB: 1, barrel: 0 } },
-  C0: { active: 'barrel', progress: { hero: 1, transA: 1, vineyard: 1, transB: 1, barrel: 1 } },
-  C1: { active: 'lineup', progress: { hero: 1, transA: 1, vineyard: 1, transB: 1, barrel: 1, transC: 1, lineup: 0 } },
+  A0: { active: 'pour', progress: { hero: 1, pour: 1 } },
+  A1: { active: 'vineyard', progress: { hero: 1, pour: 1, transA: 1, vineyard: 0 } },
+  B0: { active: 'vineyard', progress: { hero: 1, pour: 1, transA: 1, vineyard: 1 } },
+  B1: { active: 'barrel', progress: { hero: 1, pour: 1, transA: 1, vineyard: 1, transB: 1, barrel: 0 } },
+  C0: { active: 'barrel', progress: { hero: 1, pour: 1, transA: 1, vineyard: 1, transB: 1, barrel: 1 } },
+  C1: { active: 'lineup', progress: { hero: 1, pour: 1, transA: 1, vineyard: 1, transB: 1, barrel: 1, transC: 1, lineup: 0 } },
 }

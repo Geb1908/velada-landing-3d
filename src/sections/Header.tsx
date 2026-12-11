@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { SEG, SEGMENTS, type SegmentId } from '../scroll/segments'
 import { scrollToY } from '../scroll/smooth'
 import { onActiveChange } from '../scroll/store'
+import { SoundToggle } from '../ui/SoundToggle'
 
-const CHAPTERS = SEGMENTS.filter((s) => s.kind === '3d')
+const CHAPTERS = SEGMENTS.filter((s) => s.kind === '3d' && s.id !== 'hero')
 
 const chapterOf = (id: SegmentId): SegmentId => {
   const s = SEG[id]
@@ -18,7 +19,7 @@ export function Header() {
   const go = (id: SegmentId) => scrollToY(SEG[id].start * window.innerHeight + 2)
 
   return (
-    <header className="fixed inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-ink/80 to-transparent px-6 pt-6 pb-10 md:px-14">
+    <header className="ui-layer fixed inset-x-0 top-0 z-40 flex items-start justify-between px-6 pt-6 pb-10 md:px-14">
       <a href="#" onClick={(e) => (e.preventDefault(), go('hero'))} className="font-serif text-2xl tracking-tight">
         Velada
       </a>
@@ -32,17 +33,18 @@ export function Header() {
                 aria-current={active === c.id ? 'step' : undefined}
                 className="chapter"
               >
-                <span className="text-gold">0{i}</span> {c.label}
+                <span className="text-gold">0{i + 1}</span> {c.label}
               </button>
             </li>
           ))}
           <li>
             <a href="#visitas" className="chapter">
-              <span className="text-gold">04</span> Visitas
+              <span className="text-gold">05</span> Visitas
             </a>
           </li>
         </ol>
       </nav>
+      <SoundToggle />
     </header>
   )
 }

@@ -177,12 +177,260 @@
   .grain {
     position: fixed;
     inset: -50%;
-    z-index: 15;
+    z-index: 45;
     pointer-events: none;
     opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     animation: grain 1s steps(4) infinite;
   }
+}
+
+@layer components {
+  /* Viñeta: oscurece bordes sobre los lienzos, sin postproceso WebGL. */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    background: radial-gradient(ellipse 120% 95% at 50% 45%, transparent 55%, rgb(14 11 10 / 0.7) 100%);
+  }
+
+  /* — Cursor propio — */
+  .has-cursor,
+  .has-cursor a,
+  .has-cursor button,
+  .has-cursor label,
+  .has-cursor select,
+  .has-cursor [role='button'] {
+    cursor: none;
+  }
+  .has-cursor.is-grabbing,
+  .has-cursor.is-grabbing * {
+    cursor: none;
+    user-select: none;
+  }
+  .cursor-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .has-cursor.cursor-on .cursor-dot,
+  .has-cursor.cursor-on .cursor-ring {
+    opacity: 1;
+  }
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--color-cream);
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    display: grid;
+    place-items: center;
+  }
+  .cursor-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 70%, transparent);
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1),
+      background-color 0.4s,
+      border-color 0.4s;
+  }
+  .cursor-link .cursor-ring::before {
+    transform: scale(1.6);
+    background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  }
+  .cursor-label .cursor-ring::before {
+    transform: scale(2.3);
+    background: color-mix(in srgb, var(--color-wine) 80%, transparent);
+    border-color: transparent;
+  }
+  .cursor-down .cursor-ring::before {
+    transform: scale(0.8);
+  }
+  .cursor-label.cursor-down .cursor-ring::before {
+    transform: scale(2);
+  }
+  .cursor-text .cursor-ring,
+  .cursor-text .cursor-dot {
+    opacity: 0 !important;
+  }
+  .cursor-ring__label {
+    position: relative;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-cream);
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 0.3s,
+      transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+    white-space: nowrap;
+  }
+  .cursor-label .cursor-ring__label {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .cursor-label .cursor-dot {
+    opacity: 0 !important;
+  }
+
+  /* — Botón que se llena de vino — */
+  .wine-btn {
+    --lvl: 108%;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 75%, transparent);
+    border-radius: 999px;
+    padding: 1.05rem 2.3rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--color-cream);
+    cursor: pointer;
+    transition: border-color 0.6s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wine-btn__liquid {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    top: 0;
+    bottom: -30%;
+    z-index: -1;
+    transform-origin: 50% 0%;
+    pointer-events: none;
+  }
+  .wine-btn__fill {
+    position: absolute;
+    inset: 0;
+    transform: translateY(var(--lvl));
+    transition: transform 0.95s cubic-bezier(0.3, 1.25, 0.4, 1);
+  }
+  .wine-btn__body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #7a1527 0%, #4a0f1a 55%, #2b0710 100%);
+    overflow: hidden;
+  }
+  .wine-btn__wave {
+    position: absolute;
+    left: 0;
+    top: -9px;
+    height: 10px;
+    width: 200%;
+    fill: #7a1527;
+    animation: wine-wave 1.5s linear infinite;
+  }
+  .wine-btn__wave--back {
+    fill: #a3283a;
+    opacity: 0.55;
+    top: -11px;
+    animation-duration: 2.3s;
+    animation-direction: reverse;
+  }
+  .wine-btn__body i {
+    position: absolute;
+    bottom: -8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    border: 1px solid rgb(237 230 218 / 0.45);
+    opacity: 0;
+  }
+  .wine-btn__body i:nth-child(1) { left: 22%; animation-delay: 0.1s; }
+  .wine-btn__body i:nth-child(2) { left: 38%; width: 3px; height: 3px; animation-delay: 0.7s; }
+  .wine-btn__body i:nth-child(3) { left: 55%; animation-delay: 0.35s; }
+  .wine-btn__body i:nth-child(4) { left: 68%; width: 5px; height: 5px; animation-delay: 1s; }
+  .wine-btn__body i:nth-child(5) { left: 80%; width: 3px; height: 3px; animation-delay: 0.5s; }
+  .wine-btn:hover,
+  .wine-btn:focus-visible {
+    --lvl: 0%;
+    border-color: #8a2133;
+  }
+  .wine-btn:hover .wine-btn__body i,
+  .wine-btn:focus-visible .wine-btn__body i {
+    animation: wine-bubble 1.6s ease-in infinite;
+  }
+  .wine-btn:not(:hover):not(:focus-visible) .wine-btn__fill {
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  .wine-btn:active .wine-btn__label {
+    transform: scale(0.97);
+  }
+  .wine-btn__label {
+    position: relative;
+    transition: transform 0.3s;
+  }
+
+  /* — Loader — */
+  .loader-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(237 230 218 / 0.28);
+  }
+  .loader-fill {
+    color: #6e1022;
+    background: linear-gradient(180deg, #8a1a2c, #3d0a14);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* — Sonido — */
+  .sound-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+  .sound-bars i {
+    width: 2px;
+    height: 3px;
+    background: var(--color-gold);
+    transition: height 0.4s;
+  }
+  .sound-bars.is-on i {
+    animation: bars 1s ease-in-out infinite alternate;
+  }
+  .sound-bars.is-on i:nth-child(2) { animation-delay: -0.4s; }
+  .sound-bars.is-on i:nth-child(3) { animation-delay: -0.75s; }
+  .sound-bars.is-on i:nth-child(4) { animation-delay: -0.2s; }
+}
+
+@keyframes wine-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes wine-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+@keyframes bars {
+  from { height: 2px; }
+  to { height: 12px; }
 }
 
 @keyframes cue {
@@ -200,13 +448,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain, .scroll-cue { animation: none; }
+  .grain, .scroll-cue, .wine-btn__wave, .wine-btn__body i { animation: none !important; }
 }
 
 /* Modo de render de fotogramas clave: solo el lienzo WebGL. */
 .kf-mode header,
 .kf-mode main,
 .kf-mode .grain,
+.kf-mode .vignette,
+.kf-mode .back-title,
+.kf-mode .ui-layer,
+.kf-mode .cursor-layer,
 .kf-mode .skip-link,
 .kf-mode canvas[aria-hidden='true'].fixed {
   display: none !important;

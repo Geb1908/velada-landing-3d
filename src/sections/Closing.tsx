@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { WineButton } from '../ui/WineButton'
 import { Reveal } from './Reveal'
 
 const OFFERS = [
@@ -29,7 +30,7 @@ export function Closing() {
   return (
     <section id="visitas" aria-labelledby="visitas-titulo" className="relative z-10 bg-ink px-6 pt-[18vh] md:px-14">
       <div className="mx-auto max-w-6xl">
-        <Reveal className="eyebrow mb-6">04 — Visitas</Reveal>
+        <Reveal className="eyebrow mb-6">05 — Visitas</Reveal>
         <Reveal as="h2" className="display max-w-[12ch] text-[clamp(2.75rem,7vw,6.5rem)]">
           <span id="visitas-titulo">Vení a la bodega</span>
         </Reveal>
@@ -89,9 +90,7 @@ export function Closing() {
                 <textarea name="mensaje" rows={3} />
               </label>
               <div className="md:col-span-2">
-                <button type="submit" className="btn">
-                  Enviar consulta
-                </button>
+                <WineButton type="submit">Enviar consulta</WineButton>
               </div>
             </form>
           )}
