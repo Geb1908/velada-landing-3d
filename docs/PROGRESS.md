@@ -56,5 +56,5 @@ Llamadas pagas: 5 generaciones (4 + 1 reintento del raquis). Créditos de refere
 - **Bug resuelto**: los GLB de Tripo vienen cuantizados; `BufferAttribute.applyMatrix4` recortaba las posiciones a [-1, 1]. `collectPositions` las lee y transforma en floats.
 
 ### Pendiente / bloqueos
-- **Vista previa en Vercel**: el conector de Vercel devuelve 403 tanto al crear el proyecto vinculado al repo como al crear un deployment ("You don't have permission to create a project").
+- **Vista previa en Vercel** (resuelto): el conector no podía crear el proyecto (403); el repo se importó a mano en Vercel (proyecto `velada-landing-3d`, prj_HPppHAExDCEjAcBG6EpGFXVMXEoO). Cada push a la rama genera una vista previa. URL estable de la rama: https://velada-landing-3d-git-claude-dazzling-dbb3b1-geb1908s-projects.vercel.app (protegida con login de Vercel). El deploy de producción de `main` falla porque `main` solo tiene el README; se arregla cuando se mergee la rama.
 - La copa queda al principio de la escena "Línea" (es el plano donde termina el video C).
