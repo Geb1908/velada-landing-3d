@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react'
+import { SEG, SEGMENTS, type SegmentId } from '../scroll/segments'
+import { scrollToY } from '../scroll/smooth'
+import { onActiveChange } from '../scroll/store'
+
+const CHAPTERS = SEGMENTS.filter((s) => s.kind === '3d')
+
+const chapterOf = (id: SegmentId): SegmentId => {
+  const s = SEG[id]
+  if (s.kind === '3d') return id
+  return SEGMENTS[s.index + 1].id // durante un video, se marca el capítulo al que va
+}
+
+export function Header() {
+  const [active, setActive] = useState<SegmentId>('hero')
+  useEffect(() => onActiveChange((id) => setActive(chapterOf(id))), [])
+
+  const go = (id: SegmentId) => scrollToY(SEG[id].start * window.innerHeight + 2)
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-20 flex items-start justify-between bg-gradient-to-b from-ink/80 to-transparent px-6 pt-6 pb-10 md:px-14">
+      <a href="#" onClick={(e) => (e.preventDefault(), go('hero'))} className="font-serif text-2xl tracking-tight">
+        Velada
+      </a>
+      <nav aria-label="Capítulos" className="hidden md:block">
+        <ol className="flex gap-8 text-xs uppercase tracking-[0.18em]">
+          {CHAPTERS.map((c, i) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => go(c.id)}
+                aria-current={active === c.id ? 'step' : undefined}
+                className="chapter"
+              >
+                <span className="text-gold">0{i}</span> {c.label}
+              </button>
+            </li>
+          ))}
+          <li>
+            <a href="#visitas" className="chapter">
+              <span className="text-gold">04</span> Visitas
+            </a>
+          </li>
+        </ol>
+      </nav>
+    </header>
+  )
+}
