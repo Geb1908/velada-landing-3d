@@ -86,3 +86,29 @@ Pedido del usuario: más presencia e interacción de los objetos, que acompañen
 ### Pendiente (siguiente paso, después del OK)
 - Viñedo y bodega navegables al mismo nivel; línea y cierre nuevos.
 - Recién con esos renders definitivos: imágenes KIE y videos Veo (con conteo de llamadas y OK previo).
+
+---
+
+## Híbrido fotográfico — paso 1: fotogramas clave (Nano Banana Pro)
+
+El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generados como base, interacción encima) en lugar de seguir mejorando el 3D en tiempo real. Storyboard y prompts: `docs/STORYBOARD.md`.
+
+### Hecho
+- 11 llamadas pagas a `nano-banana-pro` (16:9, 2K, png): las 10 aprobadas + 1 reintento de K3 (el vino salía marrón dorado; el reintento pide rojo granate explícito). 18 créditos cada una según la tabla de KIE → ~198 créditos (estimación).
+- Referencias encadenadas para coherencia: K1, K2, K8 y M0 usan K0; K5 y K6 usan K4; K3 usa K2 (se pasa la URL de resultado de KIE como `image_input`).
+- Fotos en `public/keyframes/K0…K8.jpg` (1920 px) y máscara `M0-mask.png` (calza exacto con K0: sirve para poner el título detrás de la botella; como la botella es de revolución, la silueta no cambia al girar).
+- Hoja de pares inicio → fin: `docs/pares-inicio-fin.jpg`.
+
+| Foto | Task ID | URL de resultado (vence a los 14 días) |
+|---|---|---|
+| K0 | bd6b0603b04e6ddec4d8bf05daa49b00 | https://tempfile.aiquickdraw.com/c51ca51d/0f39dfe1c17c9465c7c77c1d0d81507f.png |
+| M0 | dafffdc2f732d7c65086c9bba280d13e | https://tempfile.aiquickdraw.com/71cd67d4/fd5b2adf313397b063820fb9620f7a99.png |
+| K1 | 3391791ee8a2b64a487025899fc48819 | https://tempfile.aiquickdraw.com/d8f68c09/5a841a00952a7bccdbae66c282c98043.png |
+| K2 | bb2dbfc570db2702810a8410c7f48071 | https://tempfile.aiquickdraw.com/e5cf97a3/2843ed16c0bc9e5b1b818de0a50d28a9.png |
+| K3a-descartada | 2e4094effd94cc28364c8c63307e5dc6 | https://tempfile.aiquickdraw.com/cd1e42f2/af79856331b2d8454ab8139b284bbb99.png |
+| K3 | b658a00bc307051ad76068527bbb5c35 | https://tempfile.aiquickdraw.com/7bdded2e/1e722a7a3296a696c93bfe3b531961c0.png |
+| K4 | 706b2787159c8b3fae87164a54066271 | https://tempfile.aiquickdraw.com/166daaf3/e0cd5229b803bf95b05daa0b38769d11.png |
+| K5 | 735d6911c5ed02e52e90c9a3ea32c1fd | https://tempfile.aiquickdraw.com/83538590/087fd81b34a44f7f3b9e68128d307b6e.png |
+| K6 | 5fe652e7858c6df7d36bcc8d5c5b77da | https://tempfile.aiquickdraw.com/747d7a18/07d9a2f505bd5f2c8a9299d2c9e85594.png |
+| K7 | 9ab0d88b835762d93877aa31c5cef345 | https://tempfile.aiquickdraw.com/4f042f7b/d0a594b54e5632d1e182d1d6c3696535.png |
+| K8 | 384c1e772b3c6610452bb9fd2dc817bd | https://tempfile.aiquickdraw.com/32ef899c/0c526a89c3528c581acdc41a05725d6c.png |

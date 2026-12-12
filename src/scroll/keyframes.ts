@@ -2,8 +2,8 @@ import type { SegmentId } from './segments'
 
 /** Imágenes de KIE que hacen de último frame de A y B (y de velo inicial de su escena 3D). */
 export const KEYFRAME_IMAGES = {
-  vineyard: '/keyframes/kie-vineyard-dawn.jpg',
-  harvest: '/keyframes/kie-harvest-hopper.jpg',
+  vineyard: '/keyframes/K4.jpg',
+  harvest: '/keyframes/K6.jpg',
 }
 
 /**
