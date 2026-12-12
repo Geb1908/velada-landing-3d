@@ -16,7 +16,7 @@ export function createMasterTimeline(trigger: HTMLElement) {
       trigger,
       start: 'top top',
       end: 'bottom bottom',
-      scrub: true,
+      scrub: 0.6, // un poco de peso: la película acompaña al scroll con inercia
       invalidateOnRefresh: true,
     },
     onUpdate() {

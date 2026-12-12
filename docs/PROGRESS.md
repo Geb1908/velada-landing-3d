@@ -112,3 +112,40 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 | K6 | 5fe652e7858c6df7d36bcc8d5c5b77da | https://tempfile.aiquickdraw.com/747d7a18/07d9a2f505bd5f2c8a9299d2c9e85594.png |
 | K7 | 9ab0d88b835762d93877aa31c5cef345 | https://tempfile.aiquickdraw.com/4f042f7b/d0a594b54e5632d1e182d1d6c3696535.png |
 | K8 | 384c1e772b3c6610452bb9fd2dc817bd | https://tempfile.aiquickdraw.com/32ef899c/0c526a89c3528c581acdc41a05725d6c.png |
+
+---
+
+## Híbrido fotográfico — paso 2: videos y película controlada por el scroll
+
+### Hecho
+- **9 llamadas pagas a Veo 3.1 Lite** (primer y último fotograma, 16:9, 1080p, 8 s): 35 créditos cada una según la tabla de KIE → ~315 créditos (estimación). Ninguna necesitó reintento.
+- Frames extraídos con `scripts/extract-frames.py`: T y B y D con 120 frames, el resto con 96; WebP calidad 70 en 1280 px (escritorio y tablets) y 720 px (teléfonos). Total 59 MB en `public/frames` (~41 MB escritorio, ~19 MB mobile), pero se descargan por prioridad y solo se decodifica una ventana alrededor del frame actual.
+- **Se eliminó todo el 3D** (three, R3F, drei, modelos GLB, escenas). El bundle bajó a ~80 kB gzip de código propio + 54 kB de GSAP.
+- **Motor de película** (`src/film/Film.tsx`): un lienzo 2D fijo; cada segmento es un *clip* (el frame sigue al scroll) o una *pausa* (último frame con zoom lento). `scrub: 0.6` en la línea de tiempo le da peso al desplazamiento.
+- **Hero**: giro de 360° filmado (clip T) que se maneja arrastrando la botella, con inercia y vuelta lenta en reposo; al bajar vuelve al frente, que es el primer frame del clip A (sin corte). Cursor "Girá" sobre la botella (máscara M0).
+- **Título detrás de la botella**: "Vinos de *altura*" en HTML, recortado con máscara CSS de la silueta (M0 recortada a 16:9 igual que el video, ensanchada 4 px). En mobile la botella ocupa casi todo el ancho, así que el título pasa adelante, abajo, sobre un velo.
+- **Luz del cursor** (gradiente radial en `soft-light`) y paralaje con transform CSS (sin redibujar).
+- **Header que cambia de tono**: una sonda lee la luminosidad de la franja superior del frame y pasa el header a tinta sobre el cielo claro del viñedo.
+- **Textos en el espacio negativo** de cada toma: copa a la derecha de la botella; viñedo en tinta sobre el cielo; cosecha y crianza con velo; "Tres vinos, una misma altura" como placa en el negro entre la cava y las botellas.
+- **Línea interactiva**: las tres botellas reales del último cuadro son botones (zonas que siguen a la imagen con recorte y paralaje); al pasar el mouse o con foco aparece la ficha del vino. En mobile, lista.
+- Punto focal por segmento interpolado de forma continua, para que el recorte en pantallas angostas nunca salte.
+- Loader conectado a la carga real (giro + primer clip).
+
+| Clip | De → a | Task ID |
+|---|---|---|
+| T | K0 → K0 (giro 360°) | 324b190c84fb0ea40d7e6394a2e8600a |
+| A | K0 → K1 | 4e0c77f649b535d43ba6adb4e4108900 |
+| B | K1 → K2 | 0081152e6917ca105d8e244be598f84b |
+| C | K2 → K3 | ff0b5f56fa83d6cd6d17a48cacf6fe8d |
+| D | K3 → K4 | 833b0b2c3fdae79ed88af1f2888a4bfd |
+| E | K4 → K5 | edc2a58396a72e8359947bc7dc2715ea |
+| F | K5 → K6 | 32612be8d38a078e6edd252b864ea6ea |
+| G | K6 → K7 | f97084956113dc6192b1f3aabbbc0a14 |
+| H | K7 → K8 | b26fd34e88fe1313fe7b60c5d25305fc |
+
+### Verificado
+- `tsc` y `vite build` sin errores. Capturas en 1440×900 y 390×844 de todas las escenas, sin errores de consola. Giro por arrastre y `prefers-reduced-motion` probados con Playwright.
+
+### Observaciones y posibles mejoras (pagas, con OK previo)
+- **Mobile se ve blando**: el material es 16:9 y en vertical se usa ~¼ del ancho. La solución de fondo es un set 9:16 para mobile (9 videos más, ~315 créditos).
+- Clip A: la copa cruza delante de la botella con un movimiento de órbita que puede verse raro. Clip E: tiene un fundido a mitad de camino hacia el racimo. Se pueden regenerar si molestan en el sitio.

@@ -451,15 +451,164 @@
   .grain, .scroll-cue, .wine-btn__wave, .wine-btn__body i { animation: none !important; }
 }
 
-/* Modo de render de fotogramas clave: solo el lienzo WebGL. */
-.kf-mode header,
-.kf-mode main,
-.kf-mode .grain,
-.kf-mode .vignette,
-.kf-mode .back-title,
-.kf-mode .ui-layer,
-.kf-mode .cursor-layer,
-.kf-mode .skip-link,
-.kf-mode canvas[aria-hidden='true'].fixed {
-  display: none !important;
+/* — Película — */
+.hero-title {
+  -webkit-mask-image: url('/keyframes/M0-inv.png');
+  mask-image: url('/keyframes/M0-inv.png');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.hero-title__h {
+  font-size: clamp(4.6rem, 15.5vw, 17rem);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  color: var(--color-cream);
+}
+.hero-title__line {
+  overflow: hidden;
+  padding: 0 0.06em 0.06em;
+  will-change: transform;
+}
+.hero-title__line:first-child {
+  margin-left: -0.9em;
+}
+.hero-title__line:last-child {
+  margin-left: 1.1em;
+  color: color-mix(in srgb, var(--color-gold) 85%, var(--color-cream));
+}
+/* En mobile la botella ocupa casi todo el ancho: el título pasa adelante, abajo, sobre un velo. */
+@media (max-width: 767px) {
+  .hero-title {
+    -webkit-mask-image: none;
+    mask-image: none;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 0 1.5rem 33vh;
+    background: linear-gradient(0deg, rgb(14 11 10 / 0.9) 0%, rgb(14 11 10 / 0.6) 42%, transparent 68%);
+  }
+  .hero-title__h {
+    font-size: 21vw;
+    line-height: 0.9;
+    text-align: left;
+  }
+  .hero-title__line:first-child { margin-left: -0.06em; }
+  .hero-title__line:last-child { margin-left: 0.7em; }
+}
+.cursor-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle 34vmax at var(--gx, 50%) var(--gy, 50%), rgb(255 228 196 / 0.55), transparent 70%);
+}
+
+/* Velos de contraste para los textos (se desvanecen con su panel). */
+.scrim-left,
+.scrim-bottom,
+.scrim-bottom-m {
+  isolation: isolate;
+}
+.scrim-left::before,
+.scrim-bottom::before,
+.scrim-bottom-m::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.scrim-left::before {
+  background: linear-gradient(90deg, rgb(14 11 10 / 0.78) 0%, rgb(14 11 10 / 0.45) 32%, transparent 58%);
+}
+.scrim-bottom::before {
+  background: linear-gradient(0deg, rgb(14 11 10 / 0.8) 0%, rgb(14 11 10 / 0.4) 30%, transparent 55%);
+}
+@media (max-width: 767px) {
+  .scrim-left::before,
+  .scrim-bottom-m::before {
+    background: linear-gradient(0deg, rgb(14 11 10 / 0.88) 0%, rgb(14 11 10 / 0.55) 38%, transparent 62%);
+  }
+}
+
+/* Texto en tinta sobre tomas claras. */
+.tone-ink .eyebrow { color: rgb(14 11 10 / 0.7); }
+.tone-ink .body { color: rgb(14 11 10 / 0.82); }
+.tone-ink .display { text-shadow: 0 0 40px rgb(255 250 240 / 0.35); }
+
+/* Header: pasa a tinta cuando arriba del cuadro hay cielo claro. */
+.site-header,
+.site-header .chapter,
+.site-header .text-gold {
+  transition: color 0.6s;
+}
+html[data-tone='light'] .site-header { color: var(--color-ink); }
+html[data-tone='light'] .site-header .chapter { color: rgb(14 11 10 / 0.6); }
+html[data-tone='light'] .site-header .chapter:hover,
+html[data-tone='light'] .site-header .chapter[aria-current] { color: var(--color-ink); }
+html[data-tone='light'] .site-header .text-gold { color: #7a5c2e; }
+html[data-tone='light'] .site-header .chapter::after,
+html[data-tone='light'] .site-header .sound-bars i { background: #7a5c2e; }
+
+/* Línea: zonas sobre las botellas del cuadro. */
+.lineup-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 999px;
+}
+.lineup-zone__dot {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  background: rgb(14 11 10 / 0.35);
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.4s;
+}
+.lineup-zone__dot::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--color-gold);
+  animation: ping 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.lineup-zone[data-open='true'] .lineup-zone__dot { transform: scale(0.4); opacity: 0; }
+.lineup-card {
+  position: absolute;
+  top: 34%;
+  left: 100%;
+  width: 17rem;
+  padding: 1.3rem 1.4rem 1.4rem;
+  text-align: left;
+  background: rgb(14 11 10 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+  opacity: 0;
+  transform: translate3d(-10px, 8px, 0);
+  transition: opacity 0.45s, transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1);
+  pointer-events: none;
+}
+.lineup-zone[data-side='left'] .lineup-card {
+  left: auto;
+  right: 100%;
+  transform: translate3d(10px, 8px, 0);
+}
+.lineup-zone[data-open='true'] .lineup-card {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lineup-zone__dot::after { animation: none; }
 }

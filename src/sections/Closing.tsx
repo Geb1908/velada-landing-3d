@@ -17,7 +17,7 @@ const OFFERS = [
   },
 ]
 
-/** 7 · Cierre: HTML puro que sube por encima de los lienzos. */
+/** Cierre: HTML puro que sube por encima de la película. */
 export function Closing() {
   const [sent, setSent] = useState<string | null>(null)
 
@@ -30,7 +30,7 @@ export function Closing() {
   return (
     <section id="visitas" aria-labelledby="visitas-titulo" className="relative z-10 bg-ink px-6 pt-[18vh] md:px-14">
       <div className="mx-auto max-w-6xl">
-        <Reveal className="eyebrow mb-6">05 — Visitas</Reveal>
+        <Reveal className="eyebrow mb-6">06 — Visitas</Reveal>
         <Reveal as="h2" className="display max-w-[12ch] text-[clamp(2.75rem,7vw,6.5rem)]">
           <span id="visitas-titulo">Vení a la bodega</span>
         </Reveal>

@@ -1,7 +1,8 @@
 import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
 import { SEGMENTS } from '../scroll/segments'
-import { stage, visible3D } from '../scroll/store'
+import { film } from '../film/film'
+import { stage } from '../scroll/store'
 
 /** ?debug=1: segmento activo y progreso de cada uno. */
 export function DebugHud() {
@@ -10,7 +11,7 @@ export function DebugHud() {
     const tick = () => {
       if (!ref.current) return
       ref.current.textContent =
-        `activo: ${stage.active}   3d: ${visible3D()}\n` +
+        `activo: ${stage.active}   carga: ${film.ready.toFixed(2)}\n` +
         SEGMENTS.map((s) => `${s.id.padEnd(9)} ${stage.progress[s.id].toFixed(3)}`).join('\n')
     }
     gsap.ticker.add(tick)

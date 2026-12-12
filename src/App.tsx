@@ -1,19 +1,16 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLayoutEffect, useRef } from 'react'
 import { startDemo } from './lib/demo'
-import { applyKeyframe } from './lib/keyframeMode'
 import { env } from './lib/env'
 import { trackPointer } from './lib/pointer'
-import { markReady, onReady } from './lib/ready'
+import { onReady } from './lib/ready'
 import { createMasterTimeline } from './scroll/timeline'
 import { setLenis, setupSmoothScroll } from './scroll/smooth'
 import { Closing } from './sections/Closing'
+import { Film } from './film/Film'
 import { DebugHud } from './sections/DebugHud'
 import { Header } from './sections/Header'
 import { Journey } from './sections/Journey'
-import { FrameCanvas } from './stage/FrameCanvas'
-import { Stage } from './stage/Stage'
-import { BackTitle } from './ui/BackTitle'
 import { Cursor } from './ui/Cursor'
 import { Loader } from './ui/Loader'
 import { ScrollGlass } from './ui/ScrollGlass'
@@ -22,10 +19,6 @@ export default function App() {
   const journey = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
-    if (env.keyframe) {
-      markReady()
-      return applyKeyframe(env.keyframe)
-    }
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     const smooth = setupSmoothScroll()
     setLenis(smooth.lenis)
@@ -55,10 +48,8 @@ export default function App() {
       <a href="#visitas" className="skip-link">
         Saltar a visitas y reservas
       </a>
-      {!env.keyframe && <Loader />}
-      <BackTitle />
-      <Stage />
-      <FrameCanvas />
+      <Loader />
+      <Film />
       <div className="grain" aria-hidden="true" />
       <div className="vignette" aria-hidden="true" />
       <Header />
