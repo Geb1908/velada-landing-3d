@@ -25,7 +25,7 @@ export const Journey = forwardRef<HTMLDivElement>(function Journey(_, ref) {
       <ScenePanel id="hero" range={[0, 0.5]} className="flex flex-col justify-end px-6 pb-[8vh] md:px-14">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xs">
-            <Reveal as="p" segment="hero" className="eyebrow mb-5">
+            <Reveal as="p" segment="hero" className="eyebrow mb-5 max-md:hidden">
               Bodega Velada · Valle de Uco, Mendoza
             </Reveal>
             <Reveal segment="hero" at={0.25} stagger={0.012} className="body max-md:sr-only">

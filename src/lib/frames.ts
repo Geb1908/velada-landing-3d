@@ -15,6 +15,12 @@ export const FRAME_W = Math.min(screen.width, screen.height) < 600 ? 720 : 1280
 
 export interface ClipInfo {
   count: number
+  /** Solo Tspin: recorte (x, y, w, h en uv de imagen) y tamaño en px de cada capa. */
+  crop?: [number, number, number, number]
+  w?: number
+  h?: number
+  /** Columnas y filas de cada hoja de recortes. */
+  sheet?: [number, number]
 }
 
 /** Cantidad de frames por clip (la escribe scripts/extract-frames.sh en manifest.json). */
@@ -25,6 +31,7 @@ export async function loadManifest() {
   return manifest
 }
 export const clipCount = (id: ClipId) => manifest[id]?.count ?? 0
+export const clipInfo = (id: string) => manifest[id]
 
 const MAX_PARALLEL = 6
 const queue: Array<() => Promise<void>> = []
@@ -131,11 +138,18 @@ export class FrameSequence {
 
   /** Bitmap del frame i o el decodificado más cercano. */
   nearest(i: number): ImageBitmap | undefined {
+    return this.nearestEntry(i)?.bmp
+  }
+
+  /** Índice y bitmap del frame i, o del decodificado más cercano. */
+  nearestEntry(i: number): { i: number; bmp: ImageBitmap } | undefined {
     const exact = this.bitmaps.get(i)
-    if (exact) return exact
+    if (exact) return { i, bmp: exact }
     for (let d = 1; d < this.count; d++) {
-      const b = this.bitmaps.get(i - d) ?? this.bitmaps.get(i + d)
-      if (b) return b
+      const lo = this.bitmaps.get(i - d)
+      if (lo) return { i: i - d, bmp: lo }
+      const hi = this.bitmaps.get(i + d)
+      if (hi) return { i: i + d, bmp: hi }
     }
     return undefined
   }

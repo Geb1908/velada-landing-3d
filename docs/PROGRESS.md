@@ -149,3 +149,27 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 ### Observaciones y posibles mejoras (pagas, con OK previo)
 - **Mobile se ve blando**: el material es 16:9 y en vertical se usa ~¼ del ancho. La solución de fondo es un set 9:16 para mobile (9 videos más, ~315 créditos).
 - Clip A: la copa cruza delante de la botella con un movimiento de órbita que puede verse raro. Clip E: tiene un fundido a mitad de camino hacia el racimo. Se pueden regenerar si molestan en el sitio.
+
+---
+
+## Híbrido fotográfico — paso 3: devolución del recorrido (sin generaciones pagas)
+
+### Hecho
+- **Título del hero legible desde el inicio** (escritorio): "Vinos de" a la izquierda y "*altura*" a la derecha y más abajo, con la botella en el medio como una palabra más. Tamaño y posición se calculan con el borde real de la botella (coordenadas del escenario, antes del paralaje). En mobile va adelante, arriba de la etiqueta, sobre el vidrio oscuro del cuello.
+- **Render WebGL2 de la película** (`src/film/gl.ts`), con fallback 2D:
+  - mezcla entre el frame actual y el siguiente según la posición fraccionaria del scroll (movimiento continuo);
+  - **distorsión líquida con el cursor**: campo de velocidad a 1/10 de resolución (ping-pong, half-float) que el mouse pinta y se disipa; la imagen se refracta con él y atrapa un brillo cálido;
+  - aberración cromática y estiramiento leves según la velocidad del scroll; grano fino animado en el shader.
+- **Giro de la botella más suave**: los 192 frames originales del video T, recortados a la columna de la botella (208×680 px) y empaquetados en 12 hojas WebP (1,5 MB). Todos residen en una textura array de la GPU, así que girar nunca espera a decodificar; además se mezcla entre frames. El fondo es el frame 0 completo y el recorte se funde con borde suave. El paso entre frames de T era irregular (192 → 120 alterna saltos de 1 y 2 frames); ahora es uniforme. En mobile no se gira: alcanza con el frame 0.
+- **Sonido por escena** (`src/lib/audio.ts`): estudio casi en silencio; el servido usa el audio real del video B (botella que se levanta, vino que cae, botella que se apoya) recorrido con el scroll, solo mientras se avanza; "plic" en el impacto de la gota; barrido grave y sordo al hundirse en el vino; viñedo con brisa y pájaros lejanos (el único lugar con viento); corte (audio del video F) recorrido con el scroll; cava con zumbido de piedra y gotas con eco. Compresor en la salida.
+- **Uvas interactivas en el cierre** (`src/grapes/field.ts`, three.js cargado aparte): 330 granos (150 en mobile) con material físico (pruina con sheen, barniz, entorno de estudio, sombras suaves) y física propia (Verlet con subpasos, grilla espacial, piso con fricción, ruedan al moverse). Caen cuando la sección entra en pantalla, el cursor (o el dedo) los empuja y un clic suma un racimo. Cada choque fuerte suena (golpe blando, paneado). Con movimiento reducido, la pila aparece ya formada.
+- La película deja de dibujarse cuando el cierre tapa la pantalla.
+
+### Verificado
+- `tsc -b` y `vite build` sin errores. Capturas de todas las escenas en 1440×900, hero y copa en 390×844, uvas en escritorio y mobile; giro por arrastre y movimiento reducido con Playwright: sin errores de consola.
+- No pude escuchar el audio: el análisis espectral indica que B y F tienen sonido de acción (ruido, golpes) y que T, C, E y H traen música (por eso no se usan).
+
+### Pendiente con generación paga (propuesta)
+- **F (corte)**: la tijera atraviesa el tallo y el racimo "sube" antes de caer. Regenerar desde K5 solo (sin último fotograma, para que Veo no fuerce un morph): tijera que cierra y corta limpio, el racimo cae recto fuera de cuadro. Con audio pedido en el prompt (tijera, hojas, pájaros, sin música).
+- **G (cajón → cava)**: el cajón final de F no coincide con el de G, entra una "carretilla" y la zambullida entre las uvas es confusa. Regenerar desde K6: el racimo cae desde arriba dentro del cajón y la cámara se acerca hasta que el cuadro queda negro; después se reutiliza la segunda mitad del G actual (del negro a la cava). El salto F → G se resuelve con una transición vertical en el shader que sigue la caída.
+- 2 llamadas a Veo 3.1 Lite 1080p ≈ 70 créditos.

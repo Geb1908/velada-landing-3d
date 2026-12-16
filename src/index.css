@@ -476,23 +476,34 @@
   margin-left: 1.1em;
   color: color-mix(in srgb, var(--color-gold) 85%, var(--color-cream));
 }
-/* En mobile la botella ocupa casi todo el ancho: el título pasa adelante, abajo, sobre un velo. */
+/* Escritorio: las dos líneas a los lados de la botella (posición y tamaño los calcula HeroTitle). */
+.hero-title.is-split .hero-title__h {
+  position: absolute;
+  inset: 0;
+  line-height: 1;
+}
+.hero-title.is-split .hero-title__line {
+  margin: 0;
+}
+/* En mobile la botella ocupa casi todo el ancho: el título va adelante, arriba de la etiqueta,
+   sobre el vidrio oscuro del hombro y el cuello. */
 @media (max-width: 767px) {
   .hero-title {
     -webkit-mask-image: none;
     mask-image: none;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: flex-start;
-    padding: 0 1.5rem 33vh;
-    background: linear-gradient(0deg, rgb(14 11 10 / 0.9) 0%, rgb(14 11 10 / 0.6) 42%, transparent 68%);
+    padding: 21vh 1.5rem 0;
+    background: radial-gradient(120% 60% at 30% 28%, rgb(14 11 10 / 0.55), transparent 70%);
   }
   .hero-title__h {
-    font-size: 21vw;
+    font-size: 20vw;
     line-height: 0.9;
     text-align: left;
+    text-shadow: 0 2px 30px rgb(14 11 10 / 0.6);
   }
   .hero-title__line:first-child { margin-left: -0.06em; }
-  .hero-title__line:last-child { margin-left: 0.7em; }
+  .hero-title__line:last-child { margin-left: 0.9em; }
 }
 .cursor-glow {
   position: absolute;
