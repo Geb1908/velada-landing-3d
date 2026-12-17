@@ -6,6 +6,7 @@ import { trackPointer } from './lib/pointer'
 import { onReady } from './lib/ready'
 import { createMasterTimeline } from './scroll/timeline'
 import { setLenis, setupSmoothScroll } from './scroll/smooth'
+import { setupReadingStops } from './scroll/stops'
 import { Closing } from './sections/Closing'
 import { Film } from './film/Film'
 import { DebugHud } from './sections/DebugHud'
@@ -27,6 +28,8 @@ export default function App() {
     const offReady = onReady(() => smooth.lenis?.start())
     const tl = createMasterTimeline(journey.current!)
     const offPointer = trackPointer()
+    const st = tl.scrollTrigger!
+    const offStops = setupReadingStops(smooth.lenis, () => ({ start: st.start, end: st.end }))
     let stopDemo: (() => void) | undefined
     const offDemo = env.demo ? onReady(() => (stopDemo = startDemo(smooth.lenis))) : undefined
     document.fonts.ready.then(() => ScrollTrigger.refresh())
@@ -36,6 +39,7 @@ export default function App() {
       offDemo?.()
       stopDemo?.()
       offPointer()
+      offStops()
       tl.scrollTrigger?.kill()
       tl.kill()
       setLenis(null)

@@ -350,7 +350,7 @@ export class GLFilm {
     const gl = this.gl
     // 1. Campo de la estela del cursor.
     let trailTex: WebGLTexture | null = null
-    if (this.trail && this.fbo.length === 2) {
+    if (this.trail && this.fbo.length === 2 && d.trail > 0.001) {
       const src = this.fbo[this.ping]
       const dst = this.fbo[1 - this.ping]
       gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb)

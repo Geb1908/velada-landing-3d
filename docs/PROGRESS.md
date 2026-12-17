@@ -212,3 +212,12 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 ### Ajuste: escena de la línea
 - La estela que deformaba las tres botellas y la copa se apaga en la línea (y se desvanece durante H).
 - En su lugar, una luz cálida que sigue al cursor con algo de inercia, como una linterna en el estudio oscuro. Realza los brillos del vidrio, el vino y las etiquetas, y la sala alrededor baja apenas. No deforma la imagen.
+
+### Ajuste: sin deformación y paradas de lectura
+
+- **Cursor:** se quitó la estela que deformaba la imagen en todo el recorrido (ya no se calcula). En su lugar, la luz cálida que sigue al cursor de la línea se extiende al resto de las escenas, más suave (70 %), y entra de a poco en el primer clip. El hero sigue sin efecto.
+- **Paradas de lectura** (`src/scroll/stops.ts`), en los seis textos: copa, viñedo, cosecha, crianza, título de la línea y botellas.
+  - Freno (rueda/trackpad): si el scroll va a pasar de largo un texto que no estuvo en pantalla ~1,7 s (1,1–1,3 s en los cortos), aterriza suave en ese texto y queda ahí hasta cumplir el tiempo; la inercia restante se descarta y para seguir hace falta un gesto nuevo. Tope: 2,6 s. Quien lee despacio no lo nota. Hacia arriba no frena.
+  - Imán: al quedarse quieto a menos de 0,3 pantallas de un texto, el scroll se acomoda solo (0,9 s). También en táctil.
+  - Desactivado en `?demo=1` y con movimiento reducido.
+- Verificado con Playwright (rueda continua de arriba abajo: frena en los seis puntos exactos; imán desde 180 px: acomoda). En celular solo funciona el imán (el scroll táctil es nativo); falta probarlo en un dispositivo real.

@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { env } from '../lib/env'
+import { stopsVirtualScroll } from './stops'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,7 +11,7 @@ export function setupSmoothScroll(): { lenis: Lenis | null; destroy: () => void 
   ScrollTrigger.config({ ignoreMobileResize: true })
   if (env.reducedMotion) return { lenis: null, destroy: () => {} }
 
-  const lenis = new Lenis({ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9 })
+  const lenis = new Lenis({ autoRaf: false, lerp: 0.085, wheelMultiplier: 0.9, virtualScroll: stopsVirtualScroll })
   lenis.on('scroll', ScrollTrigger.update)
   const update = (time: number) => lenis.raf(time * 1000)
   gsap.ticker.add(update)
