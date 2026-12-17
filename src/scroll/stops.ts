@@ -51,7 +51,7 @@ let handler: ((d: VirtualScrollData) => boolean) | null = null
 export const stopsVirtualScroll = (d: VirtualScrollData) => (handler ? handler(d) : true)
 
 export function setupReadingStops(lenis: Lenis | null, range: () => { start: number; end: number }) {
-  if (!lenis || env.demo) return () => {}
+  if (!lenis || env.demo || env.capture) return () => {}
 
   const stops: Stop[] = DEF.map((d) => ({ ...d, y: 0, seen: 0, done: false, panel: null }))
   const layout = () => {

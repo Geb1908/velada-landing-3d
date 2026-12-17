@@ -29,7 +29,9 @@ export function Loader() {
     const tick = (time: number) => {
       if (!fill.current || !pct.current) return
       const L = level.current
-      if (!L.finishing) {
+      // En la grabación, el loader espera la señal (window.__go) con todo ya cargado.
+      const go = !env.capture || !!(window as unknown as { __go?: boolean }).__go
+      if (!L.finishing && go) {
         L.target = Math.max(L.target, film.ready * 92)
         if (film.ready >= 1) finish()
       }
@@ -49,6 +51,7 @@ export function Loader() {
 
   // Red de seguridad: con una red muy lenta, arrancar igual (los frames siguen llegando).
   useEffect(() => {
+    if (env.capture) return
     const id = window.setTimeout(finish, 14000)
     return () => window.clearTimeout(id)
   }, [finish])

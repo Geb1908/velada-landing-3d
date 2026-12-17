@@ -221,3 +221,9 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
   - Imán: al quedarse quieto a menos de 0,3 pantallas de un texto, el scroll se acomoda solo (0,9 s). También en táctil.
   - Desactivado en `?demo=1` y con movimiento reducido.
 - Verificado con Playwright (rueda continua de arriba abajo: frena en los seis puntos exactos; imán desde 180 px: acomoda). En celular solo funciona el imán (el scroll táctil es nativo); falta probarlo en un dispositivo real.
+
+### Video para redes (versión 1 aprobada)
+
+- `video/Velada-recorrido.mp4` (no versionado): 57,6 s, 1920×1080, 60 fps, H.264 + AAC 320 kbps, sonido del sitio normalizado a −18 LUFS.
+- Recorrido: loader → hero (giro de la botella y botón que se llena) → servido → copa → gota → viñedo → corte → cajón → cava → línea (fichas de los tres vinos) → cierre con uvas → placa "Velada".
+- Scripts en `scripts/video/`; modo `?capture=1` en el sitio (no afecta la navegación normal).

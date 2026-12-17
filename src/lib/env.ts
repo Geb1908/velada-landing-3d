@@ -8,4 +8,6 @@ export const env = {
   reducedMotion: mq('(prefers-reduced-motion: reduce)'),
   demo: params.get('demo') === '1',
   debug: params.get('debug') === '1',
+  /** ?capture=1: grabación del video (scripts/capture): sin paradas de lectura, todo precargado y el loader espera la señal. */
+  capture: params.get('capture') === '1',
 }

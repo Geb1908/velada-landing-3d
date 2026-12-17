@@ -335,6 +335,12 @@ export function Film() {
         if (film.ready < 1) requestAnimationFrame(watch)
       }
       watch()
+      if (env.capture) {
+        CLIP_ORDER.forEach((id) => seqs.get(id)!.fetchAll())
+        ;(window as unknown as { __capture: object }).__capture = {
+          loaded: () => Math.min(...CLIP_ORDER.map((id) => seqs.get(id)!.loaded)),
+        }
+      }
       // El resto, en orden de recorrido, cuando la página ya arrancó.
       onReady(() => {
         CLIP_ORDER.slice(2).forEach((id, i) => window.setTimeout(() => !dead && seqs.get(id)!.fetchAll(), 400 + i * 900))
