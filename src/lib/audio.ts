@@ -357,8 +357,8 @@ export const audio = {
 
     pour?.update(c, p, speed, seg === 'B')
     cut?.update(c, p, speed, seg === 'F')
-    // Racimo que cae en el cajón: audio real del video, en la parte del viñedo de G (primeros 7,3 s de 12).
-    const gq = seg === 'G' ? (gClip(p) * 12.04) / 7.33 : 0
+    // Racimo que cae en el cajón: audio real del video, en la parte del viñedo de G (primeros 7 s de 11,7).
+    const gq = seg === 'G' ? (gClip(p) * 11.67) / 6.96 : 0
     land?.update(c, Math.min(1, gq), speed, seg === 'G' && gq > 0 && gq < 1)
     lastSeg = seg
     lastP = p

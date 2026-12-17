@@ -6,16 +6,17 @@ import { env } from '../lib/env'
 import type { GrapeField } from '../grapes/field'
 
 /**
- * Escenario de uvas del cierre: caen cuando la sección entra en pantalla, se apilan y
- * se pueden empujar con el cursor (o el dedo). Un clic deja caer un racimo más.
+ * Fondo de uvas del cierre: un chorro de uvas que cae lento detrás de todo el contenido
+ * (queda fijo mientras se recorre la sección), con una capa traslúcida encima.
+ * El cursor (o el dedo) las empuja y las ilumina; un clic en un lugar libre suma un racimo.
  * three.js se baja recién cuando la sección está por aparecer.
  */
-export function GrapesStage({ children }: { children: React.ReactNode }) {
+export function GrapesBackdrop() {
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const el = wrap.current!
+    const el = wrap.current!.parentElement!
     const cv = canvas.current!
     let field: GrapeField | null = null
     let dead = false
@@ -30,7 +31,7 @@ export function GrapesStage({ children }: { children: React.ReactNode }) {
         try {
           field = new GrapeField({
             canvas: cv,
-            count: env.isMobile ? 150 : 330,
+            count: env.isMobile ? 90 : 180,
             mobile: env.isMobile,
             reducedMotion: env.reducedMotion,
             onTap: (s, pan) => audio.tap(s, pan),
@@ -43,15 +44,12 @@ export function GrapesStage({ children }: { children: React.ReactNode }) {
       })
     }
 
-    // Cargar con anticipación; arrancar la lluvia cuando se ve un tercio.
+    // Cargar con anticipación; animar solo mientras la sección está en pantalla.
     const near = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && load(), { rootMargin: '150% 0px' })
-    const seen = new IntersectionObserver(
-      (es) => {
-        visible = es.some((e) => e.isIntersecting)
-        if (visible) field?.start()
-      },
-      { threshold: 0.3 },
-    )
+    const seen = new IntersectionObserver((es) => {
+      visible = es.some((e) => e.isIntersecting)
+      if (visible) field?.start()
+    })
     near.observe(el)
     seen.observe(el)
 
@@ -85,7 +83,6 @@ export function GrapesStage({ children }: { children: React.ReactNode }) {
       const l = local(e.clientX, e.clientY)
       if (l.inside) field.drop(l.x)
     }
-    const onEnter = () => !env.isMobile && setCursorLabel('Empujá')
     const onLeave = () => {
       setCursorLabel('')
       field?.pointer(null, null)
@@ -95,7 +92,6 @@ export function GrapesStage({ children }: { children: React.ReactNode }) {
     el.addEventListener('touchstart', onTouch, { passive: true })
     el.addEventListener('touchend', onTouchEnd)
     el.addEventListener('click', onClick)
-    el.addEventListener('pointerenter', onEnter)
     el.addEventListener('pointerleave', onLeave)
 
     return () => {
@@ -109,16 +105,18 @@ export function GrapesStage({ children }: { children: React.ReactNode }) {
       el.removeEventListener('touchstart', onTouch)
       el.removeEventListener('touchend', onTouchEnd)
       el.removeEventListener('click', onClick)
-      el.removeEventListener('pointerenter', onEnter)
       el.removeEventListener('pointerleave', onLeave)
       field?.dispose()
     }
   }, [])
 
   return (
-    <div ref={wrap} className="grapes-stage relative h-[100svh] min-h-[560px] overflow-hidden">
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-      <div className="pointer-events-none relative z-10 h-full">{children}</div>
+    <div ref={wrap} className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+        {/* Capa traslúcida: oscurece donde va el texto y hacia los bordes; las uvas quedan detrás. */}
+        <div className="grapes-veil absolute inset-0" />
+      </div>
     </div>
   )
 }

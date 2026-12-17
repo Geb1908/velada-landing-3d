@@ -174,19 +174,19 @@ export function Film() {
       const nextClip = SEGMENTS[s.index + 1]?.clip
       if (nextClip && nextClip !== s.clip) seqs.get(nextClip)!.focus(0)
 
-      // Pase vertical F → G (la cámara baja siguiendo el racimo que cae).
+      // Barrido vertical F → G (la cámara baja siguiendo el racimo que cae).
       let drop: { from: FilmFrame; t: number; blur: number; dx: number } | null = null
       if (s.id === 'G' && p < G_DROP && !env.reducedMotion) {
         const fs = seqs.get('F')!
         fs.focus(fs.count - 1)
         const from = frameOf('F', fs.count - 1)
         const x = p / G_DROP
-        const t = x * x * (3 - 2 * x)
+        const t = x
         if (from && t > 0.001) {
           // F quedó encuadrado con su propio foco: se compensa para que no salte en pantallas angostas.
           const rf = coverRect(from.bmp.width, from.bmp.height, w, h, SEG.F.focus)
           const rg = coverRect(from.bmp.width, from.bmp.height, w, h, focusAt(s, p))
-          drop = { from, t, blur: Math.sin(Math.PI * x) * 0.0045, dx: (rg.x - rf.x) / rg.w }
+          drop = { from, t, blur: Math.sin(Math.PI * x) * 0.011, dx: (rg.x - rf.x) / rg.w }
         }
       }
 
@@ -231,6 +231,8 @@ export function Film() {
             spin: spinArg,
             mouse: { x: mouse.x, y: mouse.y, vx: mouse.vx, vy: mouse.vy, on },
             drop,
+            // Sin deformación sobre la botella del hero; aparece de a poco en el primer clip y queda sutil.
+            trail: s.id === 'hero' ? 0 : s.id === 'A' ? 0.4 * smooth(Math.min(1, p / 0.5)) : 0.4,
           })
           probeTone(a.bmp, a.key)
         } else if (ctx) {

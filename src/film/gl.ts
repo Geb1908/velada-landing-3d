@@ -29,6 +29,7 @@ uniform float uMix;
 uniform vec4 uRect;      // rectángulo de la imagen en uv de pantalla (x, y, w, h), y hacia abajo
 uniform sampler2D uTrail;
 uniform float uTrailOn;
+uniform float uTrailAmt; // intensidad de la estela (0 en el hero: la botella no se deforma)
 uniform float uVel;      // velocidad de scroll normalizada (-1..1)
 uniform vec2 uRes;
 uniform float uTime;
@@ -60,30 +61,30 @@ vec3 film(vec2 uv) {
   return c;
 }
 
-// Pase vertical: el frame anterior sube y sale; el nuevo entra desde abajo (la cámara sigue la caída).
-// El borde es una línea ondulada y suave, con desenfoque de movimiento vertical.
-vec3 drop1(vec2 uv) {
-  float seam = 1.0 - uDrop + sin(uv.x * 7.0 + uDrop * 5.0) * 0.03 * sin(uDrop * 3.14159);
-  float k = smoothstep(seam - 0.06, seam + 0.06, uv.y);
-  vec3 c = vec3(0.0);
-  if (k < 0.999) c += texture(uD, clamp(vec2(uv.x + uDropDx, uv.y + uDrop), vec2(0.0005), vec2(0.9995))).rgb * (1.0 - k);
-  if (k > 0.001) c += film(vec2(uv.x, uv.y + uDrop - 1.0)) * k;
-  // Sombra suave en la costura (profundidad).
-  c *= 1.0 - 0.35 * exp(-pow((uv.y - seam) / 0.05, 2.0)) * sin(uDrop * 3.14159);
+// Barrido vertical (whip tilt): la imagen que se va sube y se borronea, la que llega entra desde abajo
+// todavía movida; se cruzan en el punto de máximo desenfoque, así nunca se ven dos imágenes nítidas.
+vec3 whip(vec2 uv, float off) {
+  float t = uDrop;
+  float yOut = t * t * 0.42;
+  float yIn = (1.0 - t) * (1.0 - t) * 0.42;
+  float m = smoothstep(0.38, 0.62, t);
+  vec2 a = clamp(vec2(uv.x + uDropDx, uv.y + yOut + off), vec2(0.0005), vec2(0.9995));
+  vec3 c = texture(uD, a).rgb * (1.0 - m);
+  if (m > 0.001) c += film(vec2(uv.x, uv.y - yIn + off)) * m;
   return c;
 }
 vec3 scene(vec2 uv) {
   if (uDropOn < 0.5) return film(uv);
   vec3 c = vec3(0.0);
-  for (int i = -2; i <= 2; i++) c += drop1(uv + vec2(0.0, float(i) * uDropBlur));
-  return c / 5.0;
+  for (int i = -6; i <= 6; i++) c += whip(uv, float(i) * uDropBlur);
+  return c / 13.0;
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void main() {
   vec2 suv = vec2(vUv.x, 1.0 - vUv.y);
-  vec2 v = uTrailOn > 0.5 ? texture(uTrail, vUv).xy : vec2(0.0);
+  vec2 v = uTrailOn > 0.5 ? texture(uTrail, vUv).xy * uTrailAmt : vec2(0.0);
   v.y = -v.y;
   float flow = length(v);
   // Refracción: desplaza la muestra con el campo y lo curva un poco (lente de vino).
@@ -185,6 +186,8 @@ export interface DrawParams {
   dt: number
   spin?: { a: number; b: number; mix: number } | null
   mouse: { x: number; y: number; vx: number; vy: number; on: boolean }
+  /** Intensidad de la estela del cursor (0–1). */
+  trail: number
   /** Pase vertical desde otro frame (t 0–1, blur en uv de imagen). */
   drop?: { from: FilmFrame; t: number; blur: number; dx: number } | null
 }
@@ -372,7 +375,8 @@ export class GLFilm {
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, trailTex)
     gl.uniform1i(f.u('uTrail'), 2)
-    gl.uniform1f(f.u('uTrailOn'), trailTex ? 1 : 0)
+    gl.uniform1f(f.u('uTrailOn'), trailTex && d.trail > 0.001 ? 1 : 0)
+    gl.uniform1f(f.u('uTrailAmt'), d.trail)
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.spinTex)
     gl.uniform1i(f.u('uSpin'), 3)

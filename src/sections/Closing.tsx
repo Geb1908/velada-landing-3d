@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { env } from '../lib/env'
 import { WineButton } from '../ui/WineButton'
-import { GrapesStage } from './Grapes'
+import { GrapesBackdrop } from './Grapes'
 import { Reveal } from './Reveal'
 
 const OFFERS = [
@@ -31,9 +31,11 @@ export function Closing() {
 
   return (
     <section id="visitas" aria-labelledby="visitas-titulo" className="relative z-10 bg-ink">
-      {/* Uvas que caen y se apilan; el cursor las empuja. */}
-      <GrapesStage>
-        <div className="mx-auto max-w-6xl px-6 pt-[16vh] md:px-14">
+      {/* Uvas que caen de fondo, detrás de todo el cierre; el cursor las empuja y las ilumina. */}
+      <GrapesBackdrop />
+
+      <div className="relative flex min-h-[100svh] flex-col justify-center px-6 md:px-14">
+        <div className="mx-auto w-full max-w-6xl">
           <Reveal className="eyebrow mb-6">06 — Visitas</Reveal>
           <Reveal as="h2" className="display max-w-[12ch] text-[clamp(2.75rem,7vw,6.5rem)]">
             <span id="visitas-titulo">Vení a la bodega</span>
@@ -42,19 +44,19 @@ export function Closing() {
             {env.isMobile ? 'Tocá y arrastrá entre las uvas' : 'Mové el cursor entre las uvas · clic para sumar un racimo'}
           </Reveal>
         </div>
-      </GrapesStage>
+      </div>
 
-      <div className="mx-auto max-w-6xl px-6 md:px-14">
-        <ul className="mt-16 grid gap-10 md:grid-cols-3">
+      <div className="relative mx-auto max-w-6xl px-6 md:px-14">
+        <ul className="grid gap-4 md:grid-cols-3">
           {OFFERS.map((o) => (
-            <li key={o.title} className="offer border-t border-cream/15 pt-6">
+            <li key={o.title} className="offer glass p-7 md:p-8">
               <h3 className="font-serif text-3xl">{o.title}</h3>
               <p className="body mt-4 text-cream/70">{o.text}</p>
             </li>
           ))}
         </ul>
 
-        <div className="mt-32 grid gap-14 md:grid-cols-[1fr_1.4fr]">
+        <div className="glass mt-24 grid gap-14 p-7 md:grid-cols-[1fr_1.4fr] md:p-12">
           <div>
             <h3 className="display text-4xl md:text-5xl">Reservá o consultá</h3>
             <p className="body mt-6 max-w-sm text-cream/70">
@@ -107,7 +109,7 @@ export function Closing() {
         </div>
       </div>
 
-      <footer className="mx-6 mt-40 border-t md:mx-14 xl:mx-auto xl:max-w-6xl border-cream/10 py-10 text-sm text-cream/55">
+      <footer className="relative mx-6 mt-40 border-t md:mx-14 xl:mx-auto xl:max-w-6xl border-cream/10 py-10 text-sm text-cream/55">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-serif text-3xl text-cream">Velada</p>

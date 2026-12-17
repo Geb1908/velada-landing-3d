@@ -189,3 +189,22 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 ### Verificado
 - `tsc -b` y `vite build` sin errores. Capturas de F, del pase y de G en 1440×900 y 390×844 con Playwright: sin errores de consola.
 - No pude escuchar el audio nuevo.
+
+---
+
+## Híbrido fotográfico — paso 5: devolución del corte, el cierre y la estela (sin generaciones pagas)
+
+### Hecho
+- **Corte → cajón**: el racimo ahora cae del mismo lado. El tramo del viñedo de G se espejó horizontalmente (la cava no se toca, así que sigue empalmando con H). F termina con el racimo en plena caída y G arranca con el racimo entrando por arriba.
+- **Transición nueva**: en vez del pase con costura, un barrido vertical rápido (como un paneo de cámara hacia abajo). La imagen del corte sube y se borronea, y el cajón entra desde abajo todavía movido. Se cruzan en el punto de máximo desenfoque, así nunca se ven dos imágenes nítidas a la vez. Dura un 8 % de G.
+- **Cierre con uvas de fondo, como la referencia**:
+  - un chorro de uvas cae lento detrás de todo el cierre (queda fijo mientras se recorre la sección);
+  - profundidad de campo: las cercanas y las lejanas desenfocadas;
+  - luz cálida que sigue al cursor, y el cursor empuja todo lo que queda bajo él a cualquier profundidad;
+  - capa traslúcida que oscurece donde va el texto;
+  - ofertas y formulario en paneles de vidrio esmerilado (las uvas se ven borrosas detrás).
+- **Uvas más realistas**: textura procedural de la piel, con pruina mate en manchas y zonas frotadas brillantes, cicatriz del pedicelo y ombligo; translucidez rojiza leve en el borde; giro libre y tamaños variados.
+- **Estela del cursor**: apagada en el hero (la botella ya no se deforma), aparece de a poco en el primer clip y queda al 40 % de la intensidad anterior en el resto (crianza incluida).
+
+### Verificado
+- `tsc -b` y `vite build` sin errores. Capturas del barrido (escritorio y mobile), del hero, de la crianza y del cierre (escritorio con cursor y mobile) con Playwright, sin errores de consola.
