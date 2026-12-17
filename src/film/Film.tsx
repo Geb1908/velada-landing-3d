@@ -5,7 +5,7 @@ import { setCursorLabel } from '../lib/cursor'
 import { env } from '../lib/env'
 import { FrameSequence, clipCount, clipInfo, coverRect, loadManifest } from '../lib/frames'
 import { onReady } from '../lib/ready'
-import { SEG, SEGMENTS, focusAt, type ClipId } from '../scroll/segments'
+import { SEG, SEGMENTS, G_DROP, focusAt, gClip, type ClipId } from '../scroll/segments'
 import { getLenis } from '../scroll/smooth'
 import { stage } from '../scroll/store'
 import { film } from './film'
@@ -160,7 +160,8 @@ export function Film() {
         if (back >= 1) spin.pos = 0
         fpos = gl ? 0 : spinPos
       } else if (s.kind === 'clip') {
-        fpos = env.reducedMotion ? (p < 0.5 ? 0 : n - 1) : p * (n - 1)
+        const q = s.id === 'G' ? gClip(p) : p
+        fpos = env.reducedMotion ? (p < 0.5 ? 0 : n - 1) : q * (n - 1)
       } else {
         fpos = n - 1
         if (!env.reducedMotion) zoom = 1 + Math.sin(Math.PI * p) * 0.028
@@ -172,6 +173,22 @@ export function Film() {
       // Precarga del clip siguiente (sus primeros frames ya decodificados para el pase).
       const nextClip = SEGMENTS[s.index + 1]?.clip
       if (nextClip && nextClip !== s.clip) seqs.get(nextClip)!.focus(0)
+
+      // Pase vertical F → G (la cámara baja siguiendo el racimo que cae).
+      let drop: { from: FilmFrame; t: number; blur: number; dx: number } | null = null
+      if (s.id === 'G' && p < G_DROP && !env.reducedMotion) {
+        const fs = seqs.get('F')!
+        fs.focus(fs.count - 1)
+        const from = frameOf('F', fs.count - 1)
+        const x = p / G_DROP
+        const t = x * x * (3 - 2 * x)
+        if (from && t > 0.001) {
+          // F quedó encuadrado con su propio foco: se compensa para que no salte en pantallas angostas.
+          const rf = coverRect(from.bmp.width, from.bmp.height, w, h, SEG.F.focus)
+          const rg = coverRect(from.bmp.width, from.bmp.height, w, h, focusAt(s, p))
+          drop = { from, t, blur: Math.sin(Math.PI * x) * 0.0045, dx: (rg.x - rf.x) / rg.w }
+        }
+      }
 
       const focus = focusAt(s, p)
       const a = frameOf(s.clip, i0)
@@ -213,6 +230,7 @@ export function Film() {
             dt,
             spin: spinArg,
             mouse: { x: mouse.x, y: mouse.y, vx: mouse.vx, vy: mouse.vy, on },
+            drop,
           })
           probeTone(a.bmp, a.key)
         } else if (ctx) {

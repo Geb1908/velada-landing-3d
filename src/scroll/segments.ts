@@ -33,6 +33,8 @@ export interface Segment {
   /** Punto focal horizontal (0–1) al final del segmento, para el recorte en pantallas angostas.
    *  Durante el segmento se interpola desde el del anterior, así el encuadre nunca salta. */
   focus: number
+  /** Punto focal al inicio, si no continúa el del anterior (G: arranca en el cajón tras el pase vertical). */
+  focusFrom?: number
   start: number
   end: number
   index: number
@@ -46,13 +48,21 @@ const DEF: Array<Omit<Segment, 'start' | 'end' | 'index'>> = [
   { id: 'C', kind: 'clip', clip: 'C', label: 'La copa', length: 1.5, focus: 0.45 },
   { id: 'D', kind: 'clip', clip: 'D', label: 'Viñedo', length: 2.2, focus: 0.5 },
   { id: 'vinedo', kind: 'hold', clip: 'D', label: 'Viñedo', length: 1.1, focus: 0.55 },
-  { id: 'E', kind: 'clip', clip: 'E', label: 'Viñedo', length: 1.8, focus: 0.5 },
-  { id: 'F', kind: 'clip', clip: 'F', label: 'Cosecha', length: 2.0, focus: 0.5 },
-  { id: 'G', kind: 'clip', clip: 'G', label: 'Crianza', length: 2.0, focus: 0.5 },
+  { id: 'E', kind: 'clip', clip: 'E', label: 'Viñedo', length: 1.8, focus: 0.66 },
+  { id: 'F', kind: 'clip', clip: 'F', label: 'Cosecha', length: 1.5, focus: 0.66 },
+  { id: 'G', kind: 'clip', clip: 'G', label: 'Crianza', length: 2.8, focus: 0.5, focusFrom: 0.36 },
   { id: 'crianza', kind: 'hold', clip: 'G', label: 'Crianza', length: 1.1, focus: 0.5 },
   { id: 'H', kind: 'clip', clip: 'H', label: 'Línea', length: 2.2, focus: 0.5 },
   { id: 'linea', kind: 'hold', clip: 'H', label: 'Línea', length: 1.6, focus: 0.5 },
 ]
+
+/**
+ * Pase F → G: el corte termina con el racimo cayendo fuera de cuadro por abajo y G arranca en el cajón.
+ * Durante la primera fracción de G la imagen "baja" siguiendo la caída (shader), y recién después avanza G.
+ */
+export const G_DROP = 0.12
+/** Progreso de G → posición (0–1) dentro del video de G. */
+export const gClip = (p: number) => Math.max(0, (p - G_DROP) / (1 - G_DROP))
 
 let acc = 0
 export const SEGMENTS: Segment[] = DEF.map((d, index) => {
@@ -70,7 +80,7 @@ export const segmentAt = (t: number): Segment =>
 
 /** Punto focal en un momento del segmento (continuo entre segmentos). */
 export function focusAt(s: Segment, p: number) {
-  const from = s.index > 0 ? SEGMENTS[s.index - 1].focus : s.focus
+  const from = s.focusFrom ?? (s.index > 0 ? SEGMENTS[s.index - 1].focus : s.focus)
   const t = p * p * (3 - 2 * p)
   return from + (s.focus - from) * t
 }

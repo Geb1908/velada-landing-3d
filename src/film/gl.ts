@@ -38,6 +38,11 @@ uniform float uSpinA;
 uniform float uSpinB;
 uniform float uSpinMix;
 uniform vec4 uSpinCrop;  // recorte del giro en uv de imagen (x, y, w, h)
+uniform sampler2D uD;     // frame que se va (pase vertical)
+uniform float uDrop;      // 0–1: cuánto bajó la cámara
+uniform float uDropOn;
+uniform float uDropBlur;  // desenfoque vertical (velocidad del pase)
+uniform float uDropDx;    // corrimiento horizontal del frame que se va (otro encuadre en pantallas angostas)
 
 vec3 film(vec2 uv) {
   uv = clamp(uv, vec2(0.0005), vec2(0.9995));
@@ -53,6 +58,25 @@ vec3 film(vec2 uv) {
     }
   }
   return c;
+}
+
+// Pase vertical: el frame anterior sube y sale; el nuevo entra desde abajo (la cámara sigue la caída).
+// El borde es una línea ondulada y suave, con desenfoque de movimiento vertical.
+vec3 drop1(vec2 uv) {
+  float seam = 1.0 - uDrop + sin(uv.x * 7.0 + uDrop * 5.0) * 0.03 * sin(uDrop * 3.14159);
+  float k = smoothstep(seam - 0.06, seam + 0.06, uv.y);
+  vec3 c = vec3(0.0);
+  if (k < 0.999) c += texture(uD, clamp(vec2(uv.x + uDropDx, uv.y + uDrop), vec2(0.0005), vec2(0.9995))).rgb * (1.0 - k);
+  if (k > 0.001) c += film(vec2(uv.x, uv.y + uDrop - 1.0)) * k;
+  // Sombra suave en la costura (profundidad).
+  c *= 1.0 - 0.35 * exp(-pow((uv.y - seam) / 0.05, 2.0)) * sin(uDrop * 3.14159);
+  return c;
+}
+vec3 scene(vec2 uv) {
+  if (uDropOn < 0.5) return film(uv);
+  vec3 c = vec3(0.0);
+  for (int i = -2; i <= 2; i++) c += drop1(uv + vec2(0.0, float(i) * uDropBlur));
+  return c / 5.0;
 }
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -74,9 +98,9 @@ void main() {
   float ca = abs(sv) * 0.006 + min(flow, 1.0) * 0.006;
   vec2 o = dir * ca + vec2(0.0, sv * 0.0025);
   vec3 col;
-  col.r = film(uv + o / uRect.zw).r;
-  col.g = film(uv).g;
-  col.b = film(uv - o / uRect.zw).b;
+  col.r = scene(uv + o / uRect.zw).r;
+  col.g = scene(uv).g;
+  col.b = scene(uv - o / uRect.zw).b;
   // Brillo especular sobre la estela (superficie líquida que atrapa la luz).
   col += vec3(1.0, 0.82, 0.66) * smoothstep(0.15, 1.2, flow) * 0.06;
   // Grano fino animado (más visible en las sombras).
@@ -161,6 +185,8 @@ export interface DrawParams {
   dt: number
   spin?: { a: number; b: number; mix: number } | null
   mouse: { x: number; y: number; vx: number; vy: number; on: boolean }
+  /** Pase vertical desde otro frame (t 0–1, blur en uv de imagen). */
+  drop?: { from: FilmFrame; t: number; blur: number; dx: number } | null
 }
 
 export class GLFilm {
@@ -229,12 +255,12 @@ export class GLFilm {
   }
 
   /** Textura del frame (sube el bitmap solo si no está ya en un slot). */
-  private texFor(f: FilmFrame, keep: string) {
+  private texFor(f: FilmFrame, keep: string[]) {
     const gl = this.gl
     this.clock++
     let s = this.slots.find((x) => x.key === f.key)
     if (!s) {
-      s = this.slots.filter((x) => x.key !== keep).sort((p, q) => p.used - q.used)[0]
+      s = this.slots.filter((x) => !x.key || !keep.includes(x.key)).sort((p, q) => p.used - q.used)[0]
       gl.bindTexture(gl.TEXTURE_2D, s.tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, f.bmp)
       s.key = f.key
@@ -330,8 +356,10 @@ export class GLFilm {
     }
 
     // 2. Película.
-    const ta = this.texFor(d.a, d.b.key)
-    const tb = d.b.key === d.a.key ? ta : this.texFor(d.b, d.a.key)
+    const dk = d.drop ? d.drop.from.key : ''
+    const ta = this.texFor(d.a, [d.b.key, dk])
+    const tb = d.b.key === d.a.key ? ta : this.texFor(d.b, [d.a.key, dk])
+    const td = d.drop ? this.texFor(d.drop.from, [d.a.key, d.b.key]) : null
     const f = this.film
     gl.useProgram(f.p)
     gl.activeTexture(gl.TEXTURE0)
@@ -355,6 +383,15 @@ export class GLFilm {
       gl.uniform1f(f.u('uSpinB'), d.spin.b)
       gl.uniform1f(f.u('uSpinMix'), d.spin.mix)
       gl.uniform4fv(f.u('uSpinCrop'), this.spinCrop)
+    }
+    gl.activeTexture(gl.TEXTURE4)
+    gl.bindTexture(gl.TEXTURE_2D, td)
+    gl.uniform1i(f.u('uD'), 4)
+    gl.uniform1f(f.u('uDropOn'), td ? 1 : 0)
+    if (d.drop) {
+      gl.uniform1f(f.u('uDrop'), d.drop.t)
+      gl.uniform1f(f.u('uDropBlur'), d.drop.blur)
+      gl.uniform1f(f.u('uDropDx'), d.drop.dx)
     }
     gl.uniform4f(f.u('uRect'), d.rect.x / this.w, d.rect.y / this.h, d.rect.w / this.w, d.rect.h / this.h)
     gl.uniform1f(f.u('uVel'), d.vel)

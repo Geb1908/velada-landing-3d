@@ -11,7 +11,7 @@
  * - Corte (clip F): audio del video (tijera y caída) recorrido con el scroll.
  * - Cava (G al final, crianza, H): sala de piedra: zumbido grave, gotas con eco. Sin viento.
  */
-import type { SegmentId } from '../scroll/segments'
+import { gClip, type SegmentId } from '../scroll/segments'
 
 type Listener = (on: boolean) => void
 type Bed = 'studio' | 'vineyard' | 'cellar' | 'dive'
@@ -132,6 +132,7 @@ class Scrub {
 
 let pour: Scrub | null = null
 let cut: Scrub | null = null
+let land: Scrub | null = null
 
 function build() {
   const c = new AudioContext()
@@ -208,6 +209,7 @@ function build() {
 
   pour = new Scrub(c, '/audio/B.m4a', 0.9)
   cut = new Scrub(c, '/audio/F.m4a', 0.8)
+  land = new Scrub(c, '/audio/G.m4a', 0.8)
 }
 
 /** Pájaro lejano: dos o tres silbidos cortos con glissando. */
@@ -320,8 +322,8 @@ export const audio = {
       diveFilter?.frequency.setTargetAtTime(160 + p * 500, now, 0.2)
       key = `D${Math.round(open * 10)}`
     } else if (seg === 'G') {
-      // Del viñedo a la cava (el plano pasa por el negro a mitad del clip).
-      const k = Math.max(0, Math.min(1, (p - 0.35) / 0.25))
+      // Del viñedo a la cava (el plano pasa por el negro a ~60% del video).
+      const k = Math.max(0, Math.min(1, (gClip(p) - 0.5) / 0.22))
       setBeds({ vineyard: 1 - k, cellar: k })
       key = `G${Math.round(k * 10)}`
     } else if (seg === 'H') {
@@ -345,7 +347,7 @@ export const audio = {
       if (birdTimer) bird()
       birdTimer = t + 2200 + Math.random() * 4800
     }
-    if ((seg === 'crianza' || (seg === 'G' && p > 0.6) || (seg === 'H' && p < 0.5)) && t > dripTimer) {
+    if ((seg === 'crianza' || (seg === 'G' && gClip(p) > 0.68) || (seg === 'H' && p < 0.5)) && t > dripTimer) {
       if (dripTimer) drip()
       dripTimer = t + 2600 + Math.random() * 4200
     }
@@ -355,6 +357,9 @@ export const audio = {
 
     pour?.update(c, p, speed, seg === 'B')
     cut?.update(c, p, speed, seg === 'F')
+    // Racimo que cae en el cajón: audio real del video, en la parte del viñedo de G (primeros 7,3 s de 12).
+    const gq = seg === 'G' ? (gClip(p) * 12.04) / 7.33 : 0
+    land?.update(c, Math.min(1, gq), speed, seg === 'G' && gq > 0 && gq < 1)
     lastSeg = seg
     lastP = p
   },

@@ -8,7 +8,7 @@ Salida: public/frames/{clip}/{1280,720}/0001.webp … y public/frames/manifest.j
 import json, os, subprocess, sys
 src = sys.argv[1]
 clips = sys.argv[2:] or ['T', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
-COUNT = {'T': 120, 'B': 120, 'D': 120}
+COUNT = {'T': 120, 'B': 120, 'D': 120, 'G': 144, 'F': 72}
 DEFAULT = 96
 out_root = 'public/frames'
 man_path = os.path.join(out_root, 'manifest.json')

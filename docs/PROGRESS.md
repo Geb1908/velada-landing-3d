@@ -173,3 +173,19 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 - **F (corte)**: la tijera atraviesa el tallo y el racimo "sube" antes de caer. Regenerar desde K5 solo (sin último fotograma, para que Veo no fuerce un morph): tijera que cierra y corta limpio, el racimo cae recto fuera de cuadro. Con audio pedido en el prompt (tijera, hojas, pájaros, sin música).
 - **G (cajón → cava)**: el cajón final de F no coincide con el de G, entra una "carretilla" y la zambullida entre las uvas es confusa. Regenerar desde K6: el racimo cae desde arriba dentro del cajón y la cámara se acerca hasta que el cuadro queda negro; después se reutiliza la segunda mitad del G actual (del negro a la cava). El salto F → G se resuelve con una transición vertical en el shader que sigue la caída.
 - 2 llamadas a Veo 3.1 Lite 1080p ≈ 70 créditos.
+
+---
+
+## Híbrido fotográfico — paso 4: corte y cajón regenerados (2 llamadas a Veo, ≈70 créditos)
+
+### Hecho
+- **F′ (corte)**, generado solo desde K5 (sin último fotograma): guante de cuero y tijera de podar que entra desde arriba a la derecha, cierra sobre el tallo y el racimo cae recto hacia abajo, fuera de cuadro. Se usa hasta 4,6 s (después quedaba el tallo quieto): 72 frames. El audio del video (tijera, hojas, pájaros) reemplaza al anterior en `public/audio/F.m4a`.
+- **G′ (cajón)**, generado desde K6: un racimo cae desde arriba al cajón y la cámara entra entre las uvas hasta el negro. Sin carretilla ni objetos nuevos. Se empalma en el punto más oscuro (fundido de 0,33 s) con la segunda mitad del G anterior, que va del negro a la cava y termina en K7, así que sigue empalmando con H. Total 12 s → 144 frames. El audio de la parte del viñedo (golpe de las uvas, viento) se recorre con el scroll (`public/audio/G.m4a`).
+- **Pase vertical F → G en el shader**: durante el primer 12 % de G el último frame de F sube y el cajón entra desde abajo, como si la cámara bajara siguiendo el racimo; costura ondulada y suave, sombra leve y desenfoque de movimiento vertical. En pantallas angostas se compensa el cambio de encuadre para que no salte.
+- Duraciones: F 2,0 → 1,5 pantallas, G 2,0 → 2,8. El ambiente pasa de viñedo a cava cuando G llega al negro.
+- Encuadre mobile: E y F centrados en el racimo; G arranca en el cajón.
+- Se reintentó 0 veces: los dos videos salieron bien al primer intento.
+
+### Verificado
+- `tsc -b` y `vite build` sin errores. Capturas de F, del pase y de G en 1440×900 y 390×844 con Playwright: sin errores de consola.
+- No pude escuchar el audio nuevo.
