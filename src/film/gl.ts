@@ -29,7 +29,8 @@ uniform float uMix;
 uniform vec4 uRect;      // rectángulo de la imagen en uv de pantalla (x, y, w, h), y hacia abajo
 uniform sampler2D uTrail;
 uniform float uTrailOn;
-uniform float uTrailAmt; // intensidad de la estela (0 en el hero: la botella no se deforma)
+uniform float uTrailAmt;
+uniform vec3 uLight;      // luz del cursor: posición (uv, y hacia arriba) e intensidad // intensidad de la estela (0 en el hero: la botella no se deforma)
 uniform float uVel;      // velocidad de scroll normalizada (-1..1)
 uniform vec2 uRes;
 uniform float uTime;
@@ -104,6 +105,17 @@ void main() {
   col.b = scene(uv - o / uRect.zw).b;
   // Brillo especular sobre la estela (superficie líquida que atrapa la luz).
   col += vec3(1.0, 0.82, 0.66) * smoothstep(0.15, 1.2, flow) * 0.06;
+  // Luz del cursor (línea): un haz cálido y suave, como una linterna en el estudio oscuro.
+  // Realza sobre todo los brillos del vidrio y el vino; alrededor, la sala baja apenas.
+  if (uLight.z > 0.001) {
+    vec2 ld = (vUv - uLight.xy) * vec2(uRes.x / uRes.y, 1.0);
+    float r2 = dot(ld, ld);
+    float beam = exp(-r2 / 0.05);
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    col *= mix(1.0, 0.84 + 0.16 * exp(-r2 / 0.3), uLight.z);
+    col += col * beam * 0.45 * uLight.z;
+    col += vec3(1.0, 0.84, 0.66) * beam * smoothstep(0.18, 0.7, lum) * 0.22 * uLight.z;
+  }
   // Grano fino animado (más visible en las sombras).
   float g = hash(gl_FragCoord.xy + fract(uTime * 7.31) * 100.0) - 0.5;
   col += g * 0.035 * (1.0 - dot(col, vec3(0.333)));
@@ -188,6 +200,8 @@ export interface DrawParams {
   mouse: { x: number; y: number; vx: number; vy: number; on: boolean }
   /** Intensidad de la estela del cursor (0–1). */
   trail: number
+  /** Luz que sigue al cursor (uv con y hacia arriba, intensidad 0–1). */
+  light?: { x: number; y: number; amt: number }
   /** Pase vertical desde otro frame (t 0–1, blur en uv de imagen). */
   drop?: { from: FilmFrame; t: number; blur: number; dx: number } | null
 }
@@ -377,6 +391,7 @@ export class GLFilm {
     gl.uniform1i(f.u('uTrail'), 2)
     gl.uniform1f(f.u('uTrailOn'), trailTex && d.trail > 0.001 ? 1 : 0)
     gl.uniform1f(f.u('uTrailAmt'), d.trail)
+    gl.uniform3f(f.u('uLight'), d.light?.x ?? 0.5, d.light?.y ?? 0.5, d.light?.amt ?? 0)
     gl.activeTexture(gl.TEXTURE3)
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.spinTex)
     gl.uniform1i(f.u('uSpin'), 3)

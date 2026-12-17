@@ -208,3 +208,7 @@ El usuario eligió el enfoque **híbrido fotográfico** (fotos y videos generado
 
 ### Verificado
 - `tsc -b` y `vite build` sin errores. Capturas del barrido (escritorio y mobile), del hero, de la crianza y del cierre (escritorio con cursor y mobile) con Playwright, sin errores de consola.
+
+### Ajuste: escena de la línea
+- La estela que deformaba las tres botellas y la copa se apaga en la línea (y se desvanece durante H).
+- En su lugar, una luz cálida que sigue al cursor con algo de inercia, como una linterna en el estudio oscuro. Realza los brillos del vidrio, el vino y las etiquetas, y la sala alrededor baja apenas. No deforma la imagen.

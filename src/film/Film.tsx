@@ -119,6 +119,7 @@ export function Film() {
     const par = { x: 0, y: 0 }
     const mouse = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, vx: 0, vy: 0, on: false }
     let vel = 0
+    const lamp = { x: 0.5, y: 0.5, amt: 0 }
 
     /** Frame (con fallback al más cercano decodificado). */
     const frameOf = (clip: ClipId, i: number): FilmFrame | null => {
@@ -210,6 +211,22 @@ export function Film() {
       mouse.px = mouse.x
       mouse.py = mouse.y
 
+      // Estela: nunca sobre botellas (hero y línea). Aparece en el primer clip y se va en H.
+      const trail =
+        s.id === 'hero' || s.id === 'linea'
+          ? 0
+          : s.id === 'A'
+            ? 0.4 * smooth(Math.min(1, p / 0.5))
+            : s.id === 'H'
+              ? 0.4 * (1 - smooth(Math.min(1, p / 0.6)))
+              : 0.4
+      // En la línea, en su lugar, una luz cálida que sigue al cursor (con algo de inercia).
+      const lampOn = on && (s.id === 'linea' || (s.id === 'H' && p > 0.7)) ? 1 : 0
+      const lk = 1 - Math.exp(-dt * 5)
+      lamp.x += (mouse.x - lamp.x) * lk
+      lamp.y += (mouse.y - lamp.y) * lk
+      lamp.amt += (lampOn - lamp.amt) * (1 - Math.exp(-dt * 2.5))
+
       if (a) {
         if (gl) {
           const exact1 = seq.hasExact(i1)
@@ -232,7 +249,8 @@ export function Film() {
             mouse: { x: mouse.x, y: mouse.y, vx: mouse.vx, vy: mouse.vy, on },
             drop,
             // Sin deformación sobre la botella del hero; aparece de a poco en el primer clip y queda sutil.
-            trail: s.id === 'hero' ? 0 : s.id === 'A' ? 0.4 * smooth(Math.min(1, p / 0.5)) : 0.4,
+            trail,
+            light: { x: lamp.x, y: lamp.y, amt: lamp.amt },
           })
           probeTone(a.bmp, a.key)
         } else if (ctx) {
