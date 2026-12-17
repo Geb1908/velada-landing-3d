@@ -24,7 +24,7 @@ export function Header() {
         Velada
       </a>
       <nav aria-label="Capítulos" className="hidden md:block">
-        <ol className="flex gap-8 text-xs uppercase tracking-[0.18em]">
+        <ol className="flex gap-8 text-xs tracking-[0.18em]">
           {CHAPTERS.map((c) => (
             <li key={c.at}>
               <button
